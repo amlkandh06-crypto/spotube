@@ -157,7 +157,6 @@ private fun FeaturedCarouselCard(
     val navigationCommands = koinInject<NavigationCommands>()
     val audioPlayerQueue = koinInject<AudioPlayerQueue>()
 
-    val hazeState = rememberHazeState()
     val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
 
     val thumbnailUrl = when (item) {
@@ -208,8 +207,7 @@ private fun FeaturedCarouselCard(
                     else -> {}
                 }
             }
-            .aspectRatio(1f)
-            .hazeSource(hazeState)) {
+            .aspectRatio(1f)) {
         AsyncImage(
             model = thumbnailUrl,
             contentDescription = title,
@@ -266,13 +264,10 @@ private fun FeaturedCarouselCard(
                 label = "ButtonFade"
             )
 
-            val buttonBlurStyle = remember(look.buttonBlur, look.buttonGlassTint) {
-                HazeBlurStyle {
-                    blurRadius(look.buttonBlur)
-                    colorEffects(listOf(HazeColorEffect.tint(look.buttonGlassTint)))
-                }
-            }
-
+            // This button used to blur the card behind it through Haze. That is a live blur of a
+            // full-size bitmap, recomputed while the carousel scrolls, on every card: the most
+            // expensive thing on the home screen and a source of visible edge seams. A tinted disc
+            // reads the same over artwork and costs nothing.
             FeaturedPlayButton(
                 item = item,
                 audioPlayerQueue = audioPlayerQueue,
@@ -280,13 +275,10 @@ private fun FeaturedCarouselCard(
                 enabled = isCentered,
                 modifier = Modifier
                     .clip(CircleShape)
+                    .background(look.buttonGlassTint.copy(alpha = 0.86f), CircleShape)
                     .graphicsLayer {
                         alpha = animatedAlpha
                     }
-                    .hazeBlur(
-                        input = HazeInput.Sources(hazeState),
-                        style = buttonBlurStyle,
-                    )
             )
 
         }
