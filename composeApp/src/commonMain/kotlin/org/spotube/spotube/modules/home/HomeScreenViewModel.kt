@@ -68,7 +68,14 @@ sealed interface HomeScreenState {
             override val genres: List<MetadataBrowseGenre>,
             override val selectedGenreId: String?,
             override val browseSections: Map<String, List<MetadataBrowseSection>?>,
-            override val paginationStrategies: Map<String, PaginationStrategy?>) : Data
+            override val paginationStrategies: Map<String, PaginationStrategy?>) : Data {
+            fun toLoaded(): Loaded = Loaded(
+                featuredItems = featuredItems,
+                genres = genres,
+                selectedGenreId = selectedGenreId,
+                browseSections = browseSections,
+                paginationStrategies = paginationStrategies)
+        }
     }
 
     data class Error(val message: String) : HomeScreenState
@@ -83,6 +90,11 @@ class HomeScreenViewModel(
     private val state = MutableStateFlow<HomeScreenState>(HomeScreenState.Loading)
     val uiState = state.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+
+    /** True while a pull-to-refresh runs, so the screen can keep its content and just spin. */
+    val isRefreshing = _isRefreshing.asStateFlow()
+
     init {
         viewModelScope.launch {
             pluginManager.selectedMetadataPlugin
@@ -95,7 +107,9 @@ class HomeScreenViewModel(
     }
 
     private suspend fun loadInitialData() = runCatching {
-        state.value = HomeScreenState.Loading
+        // Only an empty screen falls back to skeletons: a refresh, or a reload after the plugin
+        // changes, must not throw away content the user is already looking at.
+        if (state.value !is HomeScreenState.Data) state.value = HomeScreenState.Loading
         val featuredItems = repository.featuredItems() ?: emptyList()
         val genres = repository.genres() ?: emptyList()
         val firstGenreId = genres.firstOrNull()?.id
@@ -114,7 +128,11 @@ class HomeScreenViewModel(
             paginationStrategies = paginationStrategies)
     }.onFailure { e ->
         logger.e(e) { "Failed to load home screen data" }
-        state.value = HomeScreenState.Error(e.message ?: getString(Res.string.common_unknown_error))
+        // A failed reload keeps what is already on screen; only an empty screen turns into the
+        // error page.
+        if (state.value !is HomeScreenState.Data) {
+            state.value = HomeScreenState.Error(e.message ?: getString(Res.string.common_unknown_error))
+        }
     }
 
     fun selectGenre(genreId: String) {
@@ -158,13 +176,20 @@ class HomeScreenViewModel(
         }
     }.onFailure { e ->
         logger.e(e) { "Failed to load more home screen data" }
-        state.value = HomeScreenState.Error(e.message ?: getString(Res.string.common_unknown_error))
+        // The next page failing must not take the loaded page down with it.
+        val current = state.value
+        if (current is HomeScreenState.Data.LoadingMore) state.value = current.toLoaded()
     }
 
     fun refresh() {
         viewModelScope.launch {
-            repository.invalidateCaches()
-            loadInitialData()
+            _isRefreshing.value = true
+            try {
+                repository.invalidateCaches()
+                loadInitialData()
+            } finally {
+                _isRefreshing.value = false
+            }
         }
     }
 }

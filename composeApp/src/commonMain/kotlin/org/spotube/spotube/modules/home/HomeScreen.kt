@@ -113,6 +113,7 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
     // top-bar actions whenever the sidebar is absent so Medium-width screens don't lose them (#3273).
     val isSmallScreen = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Expanded
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     val selectedGenreId = when (val s = state) {
@@ -222,7 +223,7 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                     onGenreSelected = { viewModel.selectGenre(it) })
             } else {
                 MillenniumPullToRefreshBox(
-                    isRefreshing = state is HomeScreenState.Loading,
+                    isRefreshing = isRefreshing,
                     onRefresh = {
                         viewModel.refresh()
                     },
