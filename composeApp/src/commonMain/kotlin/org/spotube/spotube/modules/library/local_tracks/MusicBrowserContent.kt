@@ -397,7 +397,7 @@ internal fun BrowserFileActionButtons(
     onPaste: () -> Unit
 ) {
     val enabled = !state.busy
-    val buttonModifier = if (inAppBar) Modifier.size(36.dp) else Modifier
+    val buttonModifier = if (inAppBar) Modifier.size(48.dp) else Modifier
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (state.transfer != null) {
             BrowserFileActionIcon(FeatherIcons.X, stringResource(Res.string.common_cancel), enabled, buttonModifier, onCancelTransfer)

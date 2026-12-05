@@ -292,7 +292,7 @@ internal fun LocalTracksBreadcrumb(
         if (state.isRefreshing) MillenniumSpokeSpinner(size = 14.dp)
         if (state.currentFolderPath == null && onManageFolders != null) MillenniumIconButton(
             onClick = onManageFolders,
-            modifier = Modifier.size(40.dp), style = MillenniumIconButtonStyle.Quiet
+            modifier = Modifier.size(48.dp), style = MillenniumIconButtonStyle.Quiet
         ) {
             AppIcon(
                 Iconsax.IconsaxFolderAdd,
@@ -302,7 +302,7 @@ internal fun LocalTracksBreadcrumb(
         }
         if (state.currentFolderPath != null) MillenniumIconButton(
             onClick = onPlayFolder, enabled = state.canPlayFolder,
-            modifier = Modifier.size(40.dp), style = MillenniumIconButtonStyle.Quiet
+            modifier = Modifier.size(48.dp), style = MillenniumIconButtonStyle.Quiet
         ) {
             AppIcon(
                 Iconsax.IconsaxPlay,

@@ -141,7 +141,7 @@ fun AlternativeTrackContent(
                                 searchState.clearText()
                                 viewModel.searchAlternatives("")
                             },
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(48.dp),
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
                             AppIcon(
@@ -153,7 +153,7 @@ fun AlternativeTrackContent(
                     }
                     MillenniumIconButton(
                         onClick = { viewModel.searchAlternatives(searchState.text.toString()) },
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(48.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(

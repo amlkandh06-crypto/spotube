@@ -161,7 +161,7 @@ fun LikedTracksCard(
                             MillenniumIconButton(
                                 onClick = onAddToQueue,
                                 loading = addToQueueLoading,
-                                modifier = Modifier.size(30.dp),
+                                modifier = Modifier.size(48.dp),
                                 style = MillenniumIconButtonStyle.Secondary
                             ) {
                                 AppIcon(
@@ -174,7 +174,7 @@ fun LikedTracksCard(
                             MillenniumIconButton(
                                 onClick = onPlay,
                                 loading = playLoading,
-                                modifier = Modifier.size(30.dp),
+                                modifier = Modifier.size(48.dp),
                                 style = MillenniumIconButtonStyle.Primary
                             ) {
                                 AppIcon(

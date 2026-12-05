@@ -434,7 +434,7 @@ private fun DetailRow(label: String, value: String?, copyable: Boolean = false) 
         if (copyable) {
             MillenniumIconButton(
                 onClick = { clipboard.setText(AnnotatedString(value)) },
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(48.dp),
                 style = MillenniumIconButtonStyle.Quiet) {
                 AppIcon(
                     imageVector = FeatherIcons.Copy,
