@@ -55,7 +55,7 @@ class Database(val paths: Paths) {
 
     val matchedTracksDataStore: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.createWithPath(
-            produceFile = { "${paths.getApplicationDataDirPath()}/spotube_matched_tracks.preferences_pb".toPath() }
+            produceFile = { dropIfOversized("${paths.getApplicationDataDirPath()}/spotube_matched_tracks.preferences_pb".toPath()) }
         )
     }
 
@@ -110,6 +110,11 @@ class Database(val paths: Paths) {
      * embedded covers as JSON number arrays in the queue and local media stores, growing them to
      * hundreds of MB and crashing with OutOfMemoryError on load (#3193). Both are rebuildable, so
      * drop one that is far past any sane size instead of loading it.
+     *
+     * The matched-tracks store is capped for the same reason: it keeps one entry per track that
+     * has ever been matched to an audio source, is never pruned, and MatchedTracksRepository reads
+     * the whole map on every playback start, so an oversized file would slow down every track. It
+     * is a rebuildable cache (a lost match is resolved again by the plugin), not user data.
      */
     private fun dropIfOversized(path: okio.Path): okio.Path {
         runCatching {
