@@ -128,3 +128,12 @@
 -keepclasseswithmembers class * {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Rhino (pulled in by NewPipeExtractor) and Ktor's debug detector reference JDK-only classes that
+# do not exist on Android. R8 treats a reference to a missing class as an error, so the minified
+# release build fails without these; the code paths never run on a device.
+-dontwarn java.beans.**
+-dontwarn java.lang.management.**
+-dontwarn javax.script.**
+-dontwarn jdk.dynalink.**
+-dontwarn org.mozilla.javascript.**
