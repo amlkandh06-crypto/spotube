@@ -405,6 +405,13 @@ private fun HomeSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(header.spacing)
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = header.horizontalPadding)
+                .height(1.dp)
+                .background(AppTheme.colors.outlineVariant.copy(alpha = 0.45f))
+        )
         if (!subtitle.isNullOrEmpty()) Text(
             text = subtitle,
             style = header.subtitleStyle,

@@ -113,8 +113,8 @@ object ScreensSlots {
         component = "section", variant = "header",
         defaults = { b, _ ->
             SectionHeaderProps(
-                spacing = 12.dp, horizontalPadding = 16.dp, itemSpacing = 12.dp, titleOffset = (-12).dp,
-                titleStyle = b.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                spacing = 10.dp, horizontalPadding = 16.dp, itemSpacing = 14.dp, titleOffset = (-6).dp,
+                titleStyle = b.typography.headlineSmall,
                 subtitleStyle = b.typography.labelMedium.copy(color = b.colors.accent, fontWeight = FontWeight.Medium),
             )
         },

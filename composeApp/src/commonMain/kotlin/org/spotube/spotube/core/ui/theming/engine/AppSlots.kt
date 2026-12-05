@@ -123,7 +123,7 @@ object AppSlots {
             // Hover, press and focus share the lit look; `error` (blacklisted) is a red plate. Focus gets the accent ring.
             val lit = st == AppState.Hovered || st == AppState.Focused || st == AppState.Pressed
             MediaCardRootProps(
-                width = 160.dp,
+                width = 172.dp,
                 background = if (st == AppState.Error) SolidColor(c.danger.copy(alpha = 0.12f)) else null,
                 highlightBackground = when {
                     !lit -> null
