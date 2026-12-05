@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.Text
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
 import org.spotube.spotube.resources.iconsax.Iconsax
@@ -29,7 +28,7 @@ fun LocalAlbumScreen(albumName: String, viewModel: LocalAlbumViewModel) {
     when (val current = state) {
         LocalAlbumUiState.Loading -> Column {
             ApplicationMainBar(backButton = true)
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MillenniumCircularProgress(size = 40.dp) }
+            LocalCollectionSkeleton()
         }
         LocalAlbumUiState.NotFound -> Column {
             ApplicationMainBar(backButton = true)

@@ -27,7 +27,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.spotube.millennium.composables.MillenniumAlertDialog
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
-import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.spotube.core.navigation.NavigationCommands
@@ -59,7 +58,7 @@ fun LocalPlaylistScreen(
     when (val current = state) {
         LocalPlaylistUiState.Loading -> Column {
             ApplicationMainBar(backButton = true)
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MillenniumCircularProgress(size = 40.dp) }
+            LocalCollectionSkeleton()
         }
         LocalPlaylistUiState.NotFound -> Column {
             ApplicationMainBar(backButton = true)
