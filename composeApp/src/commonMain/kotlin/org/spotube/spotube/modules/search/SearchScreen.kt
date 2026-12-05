@@ -86,6 +86,8 @@ import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.millennium.composables.MillenniumAutocomplete
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
+import org.spotube.millennium.composables.MillenniumIconButton
+import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumListTile
 import org.spotube.millennium.composables.MillenniumMarqueeProgress
@@ -146,6 +148,7 @@ import spotube.composeapp.generated.resources.search_no_results
 import spotube.composeapp.generated.resources.search_no_search_types
 import spotube.composeapp.generated.resources.search_no_users
 import spotube.composeapp.generated.resources.search_placeholder
+import spotube.composeapp.generated.resources.search_recent_title
 import spotube.composeapp.generated.resources.search_results_title
 import spotube.composeapp.generated.resources.search_searching
 import spotube.composeapp.generated.resources.search_section_tracks

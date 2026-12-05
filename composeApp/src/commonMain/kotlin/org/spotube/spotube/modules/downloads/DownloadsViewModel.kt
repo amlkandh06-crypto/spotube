@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
 import org.spotube.spotube.core.i18n.getString
 import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.downloads_delete_failed
 
 enum class DownloadRowAction { Cancel, Retry, RemoveOrDelete }
 

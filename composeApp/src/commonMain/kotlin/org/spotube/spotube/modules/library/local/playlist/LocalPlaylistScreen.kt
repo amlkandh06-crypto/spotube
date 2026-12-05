@@ -34,6 +34,7 @@ import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
+import org.spotube.spotube.modules.library.local.LocalCollectionSkeleton
 import org.spotube.spotube.modules.library.local.decodeLocalCoverBase64
 import org.spotube.spotube.modules.library.playlist.PlaylistFormData
 import org.spotube.spotube.modules.library.playlist.PlaylistFormSheet

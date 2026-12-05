@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
+import org.spotube.spotube.modules.library.local.LocalCollectionSkeleton
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxCd
 import spotube.composeapp.generated.resources.*
