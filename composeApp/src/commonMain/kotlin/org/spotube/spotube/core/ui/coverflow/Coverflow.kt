@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.core.ui.coverflow
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -48,13 +50,18 @@ fun Coverflow(
     content: CoverflowScope.() -> Unit) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var geometry by remember { mutableStateOf<Geometry?>(null) }
+    val layoutDirection = LocalLayoutDirection.current
 
-    LaunchedEffect(geometry) {
+    LaunchedEffect(geometry, layoutDirection) {
         if (state.initialScrollDone) return@LaunchedEffect
         val g = geometry ?: return@LaunchedEffect
+        // The spacer offset that centres the first card is measured from the row's start, and in
+        // RTL that start is the right edge: the same negative offset then pushes the whole row the
+        // wrong way and the first cards sit half off the left of the screen.
+        val spacerOffset = if (layoutDirection == LayoutDirection.Rtl) g.spacerWidth else -g.spacerWidth
         state.lazyListState.scrollToItem(
             state.selectedIndex + 1,
-            -g.spacerWidth)
+            spacerOffset)
         state.initialScrollDone = true
     }
 

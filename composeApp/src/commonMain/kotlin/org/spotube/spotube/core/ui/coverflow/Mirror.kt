@@ -88,6 +88,17 @@ internal fun Mirror(
                             this.size.height / 2),
                         brush = Brush.verticalGradient(colors),
                         blendMode = BlendMode.DstIn)
+                    // Fade the reflection at its left and right edges too. Without this the
+                    // mirrored copy keeps a hard pixel column at the side, which reads as a thin
+                    // seam down the edge of every card.
+                    drawRect(
+                        topLeft = Offset(0f, this.size.height / 2),
+                        size = Size(this.size.width, this.size.height / 2),
+                        brush = Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color.Black, Color.Black, Color.Transparent),
+                            startX = 0f,
+                            endX = this.size.width),
+                        blendMode = BlendMode.DstIn)
                 }) {
             content()
         }

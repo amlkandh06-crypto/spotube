@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.core.ui.theming
 
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -185,11 +186,23 @@ private fun style(
  * what makes a screen read as editorial rather than as a list; everything the user operates stays in
  * the platform sans, with tracking that tightens as the size grows so long titles hold together.
  */
+/**
+ * The serif carries Latin headings well and Arabic badly: the platform serif falls back to a
+ * different Arabic face with different proportions, so an Arabic screen ends up with two voices in
+ * the same heading. Arabic keeps the sans it is drawn for, a step heavier so it holds the same
+ * presence the serif gives Latin.
+ */
+private val displayFamily: FontFamily =
+    if (Locale.current.language.lowercase().startsWith("ar")) FontFamily.SansSerif else FontFamily.Serif
+
+private val displayWeight: FontWeight =
+    if (Locale.current.language.lowercase().startsWith("ar")) FontWeight.Bold else FontWeight.SemiBold
+
 val AppDefaultTypography = AppTypography(
-    displaySmall = style(40, 46, FontWeight.SemiBold, FontFamily.Serif, -0.6f),
-    headlineLarge = style(34, 40, FontWeight.SemiBold, FontFamily.Serif, -0.5f),
-    headlineMedium = style(29, 36, FontWeight.SemiBold, FontFamily.Serif, -0.4f),
-    headlineSmall = style(25, 32, FontWeight.Medium, FontFamily.Serif, -0.3f),
+    displaySmall = style(40, 46, displayWeight, displayFamily, -0.6f),
+    headlineLarge = style(34, 40, displayWeight, displayFamily, -0.5f),
+    headlineMedium = style(29, 36, displayWeight, displayFamily, -0.4f),
+    headlineSmall = style(25, 32, FontWeight.Medium, displayFamily, -0.3f),
     titleLarge = style(22, 28, FontWeight.SemiBold, FontFamily.SansSerif, -0.3f),
     titleMedium = style(16, 22, FontWeight.SemiBold, FontFamily.SansSerif, -0.1f),
     titleSmall = style(14, 20, FontWeight.Medium, FontFamily.SansSerif, 0f),

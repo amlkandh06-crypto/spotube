@@ -535,6 +535,10 @@ internal fun CompactPlayerOverlay(
         bottomBar(
             Modifier
                 .fillMaxWidth()
+                // The dock floats: side margins and a gap under it, so it reads as its own object
+                // instead of merging with the mini player stacked above it.
+                .padding(horizontal = 10.dp)
+                .padding(bottom = 8.dp)
                 .align(Alignment.BottomCenter)
                 .zeroSizeUnless(bottomBarVisible)
                 .onSizeChanged { size ->

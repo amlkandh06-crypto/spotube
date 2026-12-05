@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.home
 
 
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Row
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
@@ -157,15 +158,25 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
             backButton = false,
             title = {
                 if (isSmallScreen) {
-                    Text(
-                        "Spotube",
-                        style = AppTheme.typography.headlineLarge.copy(
-                            fontFamily = FontFamily(
-                                listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
-                            )
-                        ),
-                        color = AppTheme.colors.onSurface
-                    )
+                    // The wordmark is a Latin display face; in an Arabic UI it reads as a foreign
+                    // logo sitting on top of the app, so Arabic gets the screen's own title instead.
+                    if (Locale.current.language.lowercase().startsWith("ar")) {
+                        Text(
+                            stringResource(Res.string.home_title_browse),
+                            style = AppTheme.typography.titleLarge,
+                            color = AppTheme.colors.onSurface
+                        )
+                    } else {
+                        Text(
+                            "Spotube",
+                            style = AppTheme.typography.headlineLarge.copy(
+                                fontFamily = FontFamily(
+                                    listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
+                                )
+                            ),
+                            color = AppTheme.colors.onSurface
+                        )
+                    }
                 } else {
                     Text(stringResource(Res.string.home_title_browse))
                 }
@@ -421,14 +432,15 @@ private fun HomeSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = header.horizontalPadding),
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = title,
-                style = AppTheme.typography.headlineLarge,
+                style = AppTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f, fill = false)
             )
             Text(
                 text = items.size.toString(),

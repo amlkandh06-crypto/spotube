@@ -76,7 +76,7 @@ import org.koin.core.parameter.parametersOf
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 
 internal val FloatingPlayerContentHeight = 64.dp
-internal val FloatingPlayerBottomBleed = 16.dp
+internal val FloatingPlayerBottomBleed = 6.dp
 
 // The floating player on small screens that appears above the floating AppBottombar
 //
