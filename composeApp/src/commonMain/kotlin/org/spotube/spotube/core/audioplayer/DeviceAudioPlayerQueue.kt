@@ -167,16 +167,18 @@ class DeviceAudioPlayerQueue(
         }
 
         logger.i { "Adding ${entries.size} entries to queue" }
-        val mediaItems = entries.mapNotNull { it.toMediaItem() }
-        if (mediaItems.isEmpty()) {
+        // Each entry is paired with its own media item. Building the items first and zipping the
+        // entries back onto them shifted every pair by one from the first entry that produced no
+        // media item (a local track with a blank path), so the queue showed the previous track's
+        // title, artist and artwork for the rest of the list.
+        val resolved = resolveMediaItems(entries)
+        if (resolved.isEmpty()) {
             logger.w { "addAllToQueue: all entries had blank urls, skipping" }
             return
         }
-        val validEntries = entries.zip(mediaItems).map { (entry) ->
-            entry
-        }
-        entryByMediaUrl.update {
-            it + mediaItems.zip(validEntries).associate { (mediaItem, entry) -> mediaItem.url to entry }
+        val mediaItems = resolved.map { it.first }
+        entryByMediaUrl.update { known ->
+            known + resolved.associate { (mediaItem, entry) -> mediaItem.url to entry }
         }
 
         updateCollectionContext(collectionEntry)
@@ -196,14 +198,16 @@ class DeviceAudioPlayerQueue(
         }
 
         logger.i { "Adding ${entries.size} entries after current position" }
-        val mediaItems = entries.mapNotNull { it.toMediaItem() }
-        if (mediaItems.isEmpty()) {
+        // Paired in one pass for the same reason as addAllToQueue: filtering the entries first
+        // shifted the remaining pairs onto the wrong media items.
+        val resolved = resolveMediaItems(entries)
+        if (resolved.isEmpty()) {
             logger.w { "addAllAfterCurrent: all entries had blank urls, skipping" }
             return
         }
-        val validEntries = entries.zip(mediaItems).map { (entry) -> entry }
-        entryByMediaUrl.update {
-            it + mediaItems.zip(validEntries).associate { (mediaItem, entry) -> mediaItem.url to entry }
+        val mediaItems = resolved.map { it.first }
+        entryByMediaUrl.update { known ->
+            known + resolved.associate { (mediaItem, entry) -> mediaItem.url to entry }
         }
 
         mediaItems.forEach { mediaItem ->
