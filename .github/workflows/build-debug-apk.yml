@@ -1,0 +1,70 @@
+name: Build debug APK
+
+# Produces an installable debug APK without any signing secrets: the debug build type is signed
+# with the Android debug keystore the build generates itself, so a fork can run this as-is.
+# Same toolchain pins as ci.yml and spotube-release-binary.yml: JDK 21 and Rust 1.99.1, because
+# Gobley 0.3.7 needs Cargo's pre-1.100 build-script output layout.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'integrate/**'
+      - 'apk/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debug-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@1.99.1
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Assemble debug APK
+        run: ./gradlew :composeApp:assembleNightlyDebug --stacktrace
+
+      - name: Collect APKs
+        run: |
+          APK_DIR=composeApp/build/outputs/apk
+          FOUND=$(find "$APK_DIR" -name '*.apk' -type f -print)
+          if [ -z "$FOUND" ]; then
+            echo "::error::no APK was produced under $APK_DIR"
+            exit 1
+          fi
+          mkdir -p out
+          i=0
+          for f in $FOUND; do
+            i=$((i + 1))
+            cp "$f" "out/Spotube-debug-$i.apk"
+            echo "$f -> out/Spotube-debug-$i.apk ($(stat -c%s "$f") bytes)"
+          done
+          ls -l out/
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotube-debug-apk
+          path: out/*.apk
+          if-no-files-found: error
