@@ -53,7 +53,10 @@ sealed interface LocalAlbumUiState {
         val tracks: List<LocalAlbumTrackUi>,
         /** Distinct artist names across the album, ready to render (unknown-artist fallback applied). */
         val artistsLabel: String,
-        val isPlaying: Boolean
+        val isPlaying: Boolean,
+        /** Path of the track playing right now, so its row can show it. */
+        val nowPlayingPath: String? = null,
+        val nowPlayingIsPlaying: Boolean = false
     ) : LocalAlbumUiState
 }
 
@@ -71,14 +74,17 @@ class LocalAlbumViewModel(
     val state: StateFlow<LocalAlbumUiState> = combine(
         collectionsRepository.albumFlow(albumName),
         audioPlayerQueue.currentCollectionEntryFlow,
-        audioPlayer.playerStateFlow
-    ) { album, currentCollectionEntry, playerState ->
+        audioPlayer.playerStateFlow,
+        audioPlayerQueue.currentQueueEntryFlow
+    ) { album, currentCollectionEntry, playerState, currentEntry ->
         if (album == null) LocalAlbumUiState.NotFound
         else LocalAlbumUiState.Loaded(
             album = album,
             tracks = album.tracks.map { it.toTrackUi() },
             artistsLabel = album.artistsLabel(),
-            isPlaying = currentCollectionEntry is QueueCollectionEntry.Album && currentCollectionEntry.id == album.key && playerState == PlayerState.PLAYING
+            isPlaying = currentCollectionEntry is QueueCollectionEntry.Album && currentCollectionEntry.id == album.key && playerState == PlayerState.PLAYING,
+            nowPlayingPath = (currentEntry as? QueueEntry.LocalTrack)?.url,
+            nowPlayingIsPlaying = playerState == PlayerState.PLAYING
         )
     }.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000),

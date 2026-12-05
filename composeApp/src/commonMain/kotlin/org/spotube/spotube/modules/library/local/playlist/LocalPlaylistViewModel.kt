@@ -93,6 +93,9 @@ sealed interface LocalPlaylistUiState {
         val playlist: LocalPlaylist,
         val tracks: List<LocalPlaylistTrackUi>,
         val isPlaying: Boolean,
+        /** Path of the track playing right now, so its row can show it. */
+        val nowPlayingPath: String? = null,
+        val nowPlayingIsPlaying: Boolean = false,
         val showEditForm: Boolean = false,
         val showAddTracks: Boolean = false,
         val showDeleteConfirm: Boolean = false,
@@ -162,8 +165,12 @@ class LocalPlaylistViewModel(
     private val transient = MutableStateFlow(TransientState())
 
     private val editForm = PlaylistFormController(viewModelScope, logger)
-    private val playback = combine(audioPlayerQueue.currentCollectionEntryFlow, audioPlayer.playerStateFlow) { collection, player ->
-        collection to player
+    private val playback = combine(
+        audioPlayerQueue.currentCollectionEntryFlow,
+        audioPlayer.playerStateFlow,
+        audioPlayerQueue.currentQueueEntryFlow
+    ) { collection, player, currentEntry ->
+        Triple(collection, player, currentEntry)
     }
 
     val uiState: StateFlow<LocalPlaylistUiState> = combine(
@@ -180,6 +187,8 @@ class LocalPlaylistViewModel(
             playlist = playlist,
             tracks = playlist.trackPaths.mapNotNull { path -> tracksByPath[path]?.let { localPlaylistTrackUi(it, path) } },
             isPlaying = (playback.first as? QueueCollectionEntry.Playlist)?.id == playlistId && playback.second == PlayerState.PLAYING,
+            nowPlayingPath = (playback.third as? QueueEntry.LocalTrack)?.url,
+            nowPlayingIsPlaying = playback.second == PlayerState.PLAYING,
             showEditForm = formState.isVisible,
             showAddTracks = t.addTracks.visible,
             showDeleteConfirm = t.showDeleteConfirm,

@@ -47,6 +47,8 @@ fun LocalArtistScreen(artistName: String, viewModel: LocalArtistViewModel) {
             onShuffle = viewModel::shufflePlay,
             onAddToQueue = viewModel::addToQueue,
             onTrackClick = viewModel::playFromTrack,
+            nowPlayingPath = current.nowPlayingPath,
+            nowPlayingIsPlaying = current.nowPlayingIsPlaying,
             sharedElementKey = "local_artist_art_${current.artist.key}"
         )
     }

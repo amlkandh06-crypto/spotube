@@ -51,6 +51,8 @@ fun LocalAlbumScreen(albumName: String, viewModel: LocalAlbumViewModel) {
             onAddToQueue = viewModel::addToQueue,
             onTrackClick = viewModel::playFromTrack,
             isPlaying = current.isPlaying,
+            nowPlayingPath = current.nowPlayingPath,
+            nowPlayingIsPlaying = current.nowPlayingIsPlaying,
             sharedElementKey = "local_album_art_${current.album.key}"
         )
     }

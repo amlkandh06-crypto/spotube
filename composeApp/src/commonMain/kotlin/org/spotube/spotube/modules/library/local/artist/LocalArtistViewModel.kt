@@ -21,10 +21,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.modules.library.local.LocalMediaArtist
 import org.spotube.spotube.modules.library.local.LocalCollectionTrack
@@ -46,7 +49,10 @@ sealed interface LocalArtistUiState {
         val artist: LocalMediaArtist,
         val tracks: List<LocalArtistTrackUi>,
         /** Always false: a synthetic artist is not a queue collection, so nothing can mark it playing. */
-        val isPlaying: Boolean = false
+        val isPlaying: Boolean = false,
+        /** Path of the track playing right now, so its row can show it. */
+        val nowPlayingPath: String? = null,
+        val nowPlayingIsPlaying: Boolean = false
     ) : LocalArtistUiState
 }
 
@@ -58,16 +64,22 @@ sealed interface LocalArtistUiState {
 class LocalArtistViewModel(
     private val artistName: String,
     private val collectionsRepository: LocalMediaCollectionsRepository,
-    private val audioPlayerQueue: AudioPlayerQueue
+    private val audioPlayerQueue: AudioPlayerQueue,
+    private val audioPlayer: AudioPlayerInterface
 ) : ViewModel() {
-    val state: StateFlow<LocalArtistUiState> = collectionsRepository.artistFlow(artistName)
-        .map { artist ->
-            if (artist == null) LocalArtistUiState.NotFound
-            else LocalArtistUiState.Loaded(
-                artist = artist,
-                tracks = artist.tracks.map { it.toTrackUi() }
-            )
-        }
+    val state: StateFlow<LocalArtistUiState> = combine(
+        collectionsRepository.artistFlow(artistName),
+        audioPlayerQueue.currentQueueEntryFlow,
+        audioPlayer.playerStateFlow
+    ) { artist, currentEntry, playerState ->
+        if (artist == null) LocalArtistUiState.NotFound
+        else LocalArtistUiState.Loaded(
+            artist = artist,
+            tracks = artist.tracks.map { it.toTrackUi() },
+            nowPlayingPath = (currentEntry as? QueueEntry.LocalTrack)?.url,
+            nowPlayingIsPlaying = playerState == PlayerState.PLAYING
+        )
+    }
         .stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5_000),
             LocalArtistUiState.Loading

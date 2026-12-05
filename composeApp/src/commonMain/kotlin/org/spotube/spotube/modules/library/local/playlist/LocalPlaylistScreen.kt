@@ -96,6 +96,8 @@ fun LocalPlaylistScreen(
                 placeholderIcon = Iconsax.IconsaxMusic,
                 tracks = current.tracks,
                 isPlaying = current.isPlaying,
+                nowPlayingPath = current.nowPlayingPath,
+                nowPlayingIsPlaying = current.nowPlayingIsPlaying,
                 onPlay = viewModel::play,
                 onShuffle = viewModel::shufflePlay,
                 onAddToQueue = viewModel::addToQueue,

@@ -42,6 +42,7 @@ import org.spotube.millennium.composables.MillenniumListTile
 import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.component.CollectionDetails
+import org.spotube.spotube.core.ui.component.NowPlayingIndicator
 import org.spotube.spotube.core.ui.component.cards.MediaArtwork
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
@@ -92,6 +93,9 @@ fun LocalCollectionScreen(
     onAddToQueue: () -> Unit,
     onTrackClick: (String) -> Unit,
     isPlaying: Boolean = false,
+    /** Path of the track that is playing right now; its row shows the indicator instead of a number. */
+    nowPlayingPath: String? = null,
+    nowPlayingIsPlaying: Boolean = false,
     onEdit: (() -> Unit)? = null,
     onRemoveTrack: ((String) -> Unit)? = null,
     extraActions: (@Composable () -> Unit)? = null,
@@ -155,7 +159,13 @@ fun LocalCollectionScreen(
                     Box(Modifier.fillMaxWidth().animateItem()) {
                         Column {
                             if (index > 0) MillenniumSeparator()
-                            LocalCollectionTrackRow(index + 1, track, onTrackClick, onRemoveTrack)
+                            LocalCollectionTrackRow(
+                                index = index + 1,
+                                track = track,
+                                onTrackClick = onTrackClick,
+                                onRemoveTrack = onRemoveTrack,
+                                isCurrent = track.path == nowPlayingPath,
+                                isCurrentPlaying = nowPlayingIsPlaying && track.path == nowPlayingPath)
                         }
                     }
                 }
@@ -175,7 +185,9 @@ private fun LocalCollectionTrackRow(
     index: Int,
     track: LocalCollectionTrack,
     onTrackClick: (String) -> Unit,
-    onRemoveTrack: ((String) -> Unit)?
+    onRemoveTrack: ((String) -> Unit)?,
+    isCurrent: Boolean = false,
+    isCurrentPlaying: Boolean = false
 ) {
     val look = AppComponents.slot(ContentSlots.TrackRow)[AppState.Default]
     MillenniumListTile(
@@ -184,7 +196,8 @@ private fun LocalCollectionTrackRow(
         leading = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(look.leadingSpacing)) {
                 Box(Modifier.width(look.indexWidth), contentAlignment = Alignment.Center) {
-                    Text(index.toString(), style = look.indexStyle, textAlign = TextAlign.Center)
+                    if (isCurrent) NowPlayingIndicator(playing = isCurrentPlaying)
+                    else Text(index.toString(), style = look.indexStyle, textAlign = TextAlign.Center)
                 }
                 MediaArtwork(track.artwork, track.title, Modifier.size(look.artworkSize), shape = look.artworkShape)
             }
