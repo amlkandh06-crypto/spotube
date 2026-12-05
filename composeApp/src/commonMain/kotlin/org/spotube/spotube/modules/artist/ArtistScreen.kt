@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +60,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -364,33 +369,40 @@ private fun ArtistHeaderCard(
         MillenniumCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(0.dp)
         ) {
             if (isCompact) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ArtistAvatar(
+                    ArtistHeroBanner(
                         artist = artist,
-                        size = 180.dp
+                        avatarSize = 152.dp,
+                        bannerHeight = 156.dp
                     )
 
-                    ArtistMeta(
-                        artist = artist,
-                        isCompact = true
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        ArtistMeta(
+                            artist = artist,
+                            isCompact = true
+                        )
 
-                    ArtistHeaderActions(
-                        isSaved = isSaved,
-                        isSaving = isSaving,
-                        onFollowClick = onFollowClick,
-                        isBlacklisted = isBlacklisted,
-                        onBlacklistClick = onBlacklistClick
-                    )
+                        ArtistHeaderActions(
+                            isSaved = isSaved,
+                            isSaving = isSaving,
+                            onFollowClick = onFollowClick,
+                            isBlacklisted = isBlacklisted,
+                            onBlacklistClick = onBlacklistClick
+                        )
+                    }
                 }
             } else {
                 Row(
@@ -428,13 +440,73 @@ private fun ArtistHeaderCard(
     }
 }
 
+/**
+ * The artist's own artwork across the top of the page, with the avatar sitting half over it.
+ * A plain circle on a card said nothing about who the page is about; the banner does.
+ */
+@Composable
+private fun ArtistHeroBanner(
+    artist: MetadataArtist.Detailed,
+    avatarSize: Dp,
+    bannerHeight: Dp
+) {
+    val imageUrl = artist.thumbnails.firstOrNull()?.url.orEmpty()
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(bannerHeight)
+            ) {
+                if (imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(AppTheme.colors.surfaceContainerHighest)
+                    )
+                }
+                // Keeps the bottom of the artwork from fighting the avatar sitting on it.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f))
+                            )
+                        )
+                )
+            }
+            Spacer(modifier = Modifier.height(avatarSize / 2))
+        }
+
+        ArtistAvatar(
+            artist = artist,
+            size = avatarSize,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .offset(y = -(avatarSize / 2))
+                .clip(CircleShape)
+                .background(AppTheme.colors.background)
+                .padding(3.dp)
+        )
+    }
+}
+
 @Composable
 private fun ArtistAvatar(
     artist: MetadataArtist.Detailed,
-    size: androidx.compose.ui.unit.Dp
+    size: Dp,
+    modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(size)
             .clip(CircleShape)
             .background(AppTheme.colors.surfaceContainerHighest),
