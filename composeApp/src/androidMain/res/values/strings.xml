@@ -19,4 +19,9 @@
     <string name="app_name">Spotube</string>
     <string name="now_playing">Now Playing</string>
     <string name="car_connect_hint">Play music from your phone to start listening in the car</string>
+    <string name="downloads_notification_channel_name">Downloads</string>
+    <string name="downloads_notification_channel_description">Progress and completion of music downloads</string>
+    <string name="downloads_notification_progress">Downloading %1$d%%</string>
+    <string name="downloads_notification_completed">Downloaded</string>
+    <string name="downloads_notification_failed">Download failed</string>
 </resources>

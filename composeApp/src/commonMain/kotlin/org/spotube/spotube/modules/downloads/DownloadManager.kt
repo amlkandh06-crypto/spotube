@@ -54,6 +54,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -122,6 +123,8 @@ class DownloadManager(
 ) {
     companion object {
         const val MAX_CONCURRENT_DOWNLOADS = 4
+        private const val NOTIFIED_COMPLETED = -1
+        private const val NOTIFIED_FAILED = -2
         private const val SEGMENT_COUNT = 4
         private const val CHUNK_SIZE = 64 * 1024
     }
@@ -154,6 +157,50 @@ class DownloadManager(
         .stateIn(scope, SharingStarted.Eagerly, paths.getUserDownloadsDirPath())
 
     private val activeJobs = mutableMapOf<String, Job>()
+
+    /** Last thing each download told the notification centre, so repeats stay quiet. */
+    private val notifiedState = mutableMapOf<String, Int>()
+
+    init {
+        // A download keeps going when the app is backgrounded. Mirror it into the notification
+        // centre so the user can see progress and hear that a track landed, without reopening
+        // the app. Only status changes and whole percent steps are posted: the map emits on
+        // every chunk, and posting each one would flood the notification manager.
+        scope.launch {
+            downloadsMap.collect { map ->
+                for (item in map.values) {
+                    when (val status = item.status) {
+                        DownloadStatus.Queued -> Unit
+                        DownloadStatus.Downloading -> {
+                            val percent = (item.progress.coerceIn(0f, 1f) * 100).toInt()
+                            if (notifiedState[item.id] != percent) {
+                                notifiedState[item.id] = percent
+                                notifyDownloadProgress(item.id, item.title, item.artists, percent)
+                            }
+                        }
+                        DownloadStatus.Completed -> if (notifiedState[item.id] != NOTIFIED_COMPLETED) {
+                            notifiedState[item.id] = NOTIFIED_COMPLETED
+                            notifyDownloadCompleted(item.id, item.title, item.artists)
+                        }
+                        is DownloadStatus.Failed -> if (notifiedState[item.id] != NOTIFIED_FAILED) {
+                            notifiedState[item.id] = NOTIFIED_FAILED
+                            notifyDownloadFailed(
+                                item.id, item.title, item.artists,
+                                item.errorMessage ?: status.error)
+                        }
+                        DownloadStatus.Cancelled -> if (notifiedState.remove(item.id) != null) {
+                            cancelDownloadNotification(item.id)
+                        }
+                    }
+                }
+                val present = map.keys
+                notifiedState.keys.filter { it !in present }.forEach { id ->
+                    notifiedState.remove(id)
+                    cancelDownloadNotification(id)
+                }
+            }
+        }
+    }
 
     @OptIn(ExperimentalAtomicApi::class)
     fun enqueue(track: MetadataTrack) {

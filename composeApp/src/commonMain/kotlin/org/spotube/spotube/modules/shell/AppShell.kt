@@ -93,6 +93,9 @@ import org.spotube.spotube.core.navigation.Routes
 import org.spotube.spotube.core.remote.ConnectionRequestDialogHost
 import org.spotube.spotube.core.remote.RemotePlaybackController
 import org.spotube.spotube.modules.devices.PlayDestinationPickerHost
+import org.spotube.spotube.modules.downloads.DownloadManager
+import org.spotube.spotube.modules.downloads.DownloadStatus
+import org.spotube.spotube.modules.downloads.rememberDownloadNotificationPermissionRequester
 import org.spotube.spotube.modules.lyrics.LyricsScreen
 import org.spotube.spotube.modules.shell.alternative_track.AlternativeTrackContent
 import org.spotube.spotube.modules.shell.alternative_track.AlternativeTrackContentViewModel
@@ -135,6 +138,23 @@ fun AppShell(
     val isQueueVisible by queueViewModel.isQueueVisible.collectAsState()
     val isAlternativeVisible by alternativeViewModel.isAlternativeVisible.collectAsState()
     val isLyricsOverlayVisible by viewModel.isLyricsOverlayVisible.collectAsState()
+
+    // Downloads keep running after the app is backgrounded, so their progress and completion
+    // belong in the notification centre. Ask for that permission once, when the first download
+    // starts, instead of on launch where it would arrive with no context.
+    val downloadManager: DownloadManager = koinInject()
+    val downloads by downloadManager.downloadsFlow.collectAsState()
+    val requestDownloadNotificationPermission = rememberDownloadNotificationPermissionRequester()
+    var askedForDownloadNotifications by remember { mutableStateOf(false) }
+    LaunchedEffect(downloads) {
+        val downloading = downloads.any {
+            it.status == DownloadStatus.Downloading || it.status == DownloadStatus.Queued
+        }
+        if (downloading && !askedForDownloadNotifications) {
+            askedForDownloadNotifications = true
+            requestDownloadNotificationPermission()
+        }
+    }
 
     LaunchedEffect(navigatorCommands, navigator) {
         launch {
