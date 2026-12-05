@@ -107,14 +107,17 @@ fun CollectionView(
     trackOptionsState: (MetadataTrack) -> TrackOptionsState = { TrackOptionsState() },
     footerContent: (@Composable () -> Unit)? = null,
     trailingContent: @Composable () -> Unit = {}) {
+    // Summing a few hundred track durations on every recomposition was the one cost this line added.
+    val totalMinutes = remember(tracks) {
+        (tracks.sumOf { it.durationMs } / 60_000L).toInt().coerceAtLeast(1)
+    }
     val collectionSummary = if (tracks.isEmpty()) {
         null
     } else {
-        val minutes = (tracks.sumOf { it.durationMs } / 60_000L).toInt().coerceAtLeast(1)
         pluralStringResource(
             Res.plurals.collection_details_song_count, tracks.size, tracks.size) +
             " · " +
-            stringResource(Res.string.collection_details_minutes, minutes)
+            stringResource(Res.string.collection_details_minutes, totalMinutes)
     }
 
     val listState = rememberLazyListState()

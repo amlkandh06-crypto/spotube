@@ -198,14 +198,25 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
     val blacklistedArtists by blacklistRepository.blacklistedArtists.collectAsStateWithLifecycle(
         emptyList()
     )
+    // Every row asks whether it is blacklisted; rebuilding these sets inside that question made the
+    // cost of one row scale with the size of the blacklist. They are built once per change instead.
+    val blacklistedTrackIdSet = remember(blacklistedTracks) { blacklistedTracks.map { it.id }.toSet() }
+    val blacklistedArtistIdSet = remember(blacklistedArtists) { blacklistedArtists.map { it.id }.toSet() }
+
+    val queueEntries by audioPlayerQueue.queueFlow.collectAsStateWithLifecycle(emptyList())
+    val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle(null)
+    val queuedTrackIds = remember(queueEntries) {
+        queueEntries.mapNotNull { (it as? QueueEntry.StreamingTrack)?.track?.id }.toSet()
+    }
+    val playingTrackId = remember(currentQueueEntry) {
+        (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
+    }
 
     val isExpanded =
         currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Expanded && getPlatform().isDesktop()
 
     fun isTrackBlacklisted(track: MetadataTrack): Boolean {
-        val trackIds = blacklistedTracks.map { it.id }.toSet()
-        val artistIds = blacklistedArtists.map { it.id }.toSet()
-        return track.id in trackIds || track.artists.any { it.id in artistIds }
+        return track.id in blacklistedTrackIdSet || track.artists.any { it.id in blacklistedArtistIdSet }
     }
 
     fun toggleTrackBlacklist(track: MetadataTrack) {
@@ -286,15 +297,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
     }
 
     fun getTrackOptionsState(track: MetadataTrack): TrackOptionsState {
-        val currentQueueEntry = audioPlayerQueue.currentQueueEntryFlow.value
-        val currentTrackId = (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
-        val queue = audioPlayerQueue.queueFlow.value
-        val queueTrackIds = queue.mapNotNull { entry ->
-            (entry as? QueueEntry.StreamingTrack)?.track?.id
-        }.toSet()
         return TrackOptionsState(
-            isInQueue = queueTrackIds.contains(track.id),
-            isCurrentlyPlaying = track.id == currentTrackId,
+            isInQueue = queuedTrackIds.contains(track.id),
+            isCurrentlyPlaying = track.id == playingTrackId,
             isFavorite = savedTrackIds.contains(track.id),
             isBlacklisted = isTrackBlacklisted(track)
         )
