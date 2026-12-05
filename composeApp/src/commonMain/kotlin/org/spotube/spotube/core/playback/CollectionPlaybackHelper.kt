@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.core.playback
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrategy
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueCollectionEntry
@@ -35,6 +37,14 @@ class CollectionPlaybackHelper(
     private val artistRepository: ArtistRepository,
     private val audioPlayerQueue: AudioPlayerQueue,
     private val blacklistRepository: BlacklistRepository) {
+    private companion object {
+        /**
+         * Upper bound on pages walked for one collection. Saved tracks at 50 a page make this
+         * 25k tracks, far past any real library, and it keeps a misbehaving plugin from looping.
+         */
+        const val MAX_COLLECTION_PAGES = 500
+    }
+
     suspend fun playAlbum(albumId: String, shuffle: Boolean = false) {
         if (!shuffle && audioPlayerQueue.isAlbumPlaying(albumId)) return
         val entries = fetchAllAlbumTracks(albumId).let { if (shuffle) it.shuffled() else it }
@@ -224,14 +234,9 @@ class CollectionPlaybackHelper(
     }
 
     private suspend fun fetchAllAlbumTracks(albumId: String): List<QueueEntry> {
-        val allTracks = mutableListOf<MetadataTrack>()
-        var pagination = albumRepository.getAlbumTracks(albumId)
-        pagination?.items?.let { allTracks.addAll(it) }
-
-        while (pagination?.nextPagination != null) {
-            pagination = albumRepository.getAlbumTracks(albumId, pagination.nextPagination)
-            pagination?.items?.let { allTracks.addAll(it) }
-        }
+        val allTracks = collectAllPages(
+            first = albumRepository.getAlbumTracks(albumId),
+            loadPage = { cursor -> albumRepository.getAlbumTracks(albumId, cursor) })
 
         val blacklistedTrackIds = blacklistRepository.getTracksSnapshot().map { it.id }.toSet()
         val blacklistedArtistIds = blacklistRepository.getArtistsSnapshot().map { it.id }.toSet()
@@ -245,14 +250,9 @@ class CollectionPlaybackHelper(
     }
 
     private suspend fun fetchAllPlaylistTracks(playlistId: String): List<QueueEntry> {
-        val allTracks = mutableListOf<MetadataTrack>()
-        var pagination = playlistRepository.getPlaylistTracks(playlistId)
-        pagination?.items?.let { allTracks.addAll(it) }
-
-        while (pagination?.nextPagination != null) {
-            pagination = playlistRepository.getPlaylistTracks(playlistId, pagination.nextPagination)
-            pagination?.items?.let { allTracks.addAll(it) }
-        }
+        val allTracks = collectAllPages(
+            first = playlistRepository.getPlaylistTracks(playlistId),
+            loadPage = { cursor -> playlistRepository.getPlaylistTracks(playlistId, cursor) })
 
         val blacklistedTracks = blacklistRepository.getTracksSnapshot()
         val blacklistedArtists = blacklistRepository.getArtistsSnapshot()
@@ -284,14 +284,9 @@ class CollectionPlaybackHelper(
         mapNotNull { (it as? QueueEntry.StreamingTrack)?.track }
 
     private suspend fun fetchAllSavedTracks(): List<QueueEntry> {
-        val allTracks = mutableListOf<MetadataTrack>()
-        var pagination = savedTracksRepository.getSavedTracks()
-        pagination?.items?.let { allTracks.addAll(it) }
-
-        while (pagination?.nextPagination != null) {
-            pagination = savedTracksRepository.getSavedTracks(pagination.nextPagination)
-            pagination?.items?.let { allTracks.addAll(it) }
-        }
+        val allTracks = collectAllPages(
+            first = savedTracksRepository.getSavedTracks(),
+            loadPage = { cursor -> savedTracksRepository.getSavedTracks(cursor) })
 
         val blacklistedTrackIds = blacklistRepository.getTracksSnapshot().map { it.id }.toSet()
         val blacklistedArtistIds = blacklistRepository.getArtistsSnapshot().map { it.id }.toSet()
@@ -311,6 +306,34 @@ class CollectionPlaybackHelper(
         return tracks
             .filter { track -> !isTrackBlacklisted(track, blacklistedTrackIds, blacklistedArtistIds) }
             .map { track -> QueueEntry.StreamingTrack(track = track, url = "") }
+    }
+
+    /**
+     * Reads every page of a paginated collection.
+     *
+     * The old loops followed `nextPagination` until it turned null. A plugin that answers a
+     * cursor request with the same cursor again, or with an empty page that still carries one,
+     * made that loop run forever: the track list grew without bound, "play album" never opened
+     * the queue and a collection download never started. Stop as soon as a page brings no new
+     * tracks, never follow the same cursor twice, and cap the walk.
+     */
+    private suspend fun <T> collectAllPages(
+        first: PaginationResult<T>?,
+        loadPage: suspend (PaginationStrategy) -> PaginationResult<T>?
+    ): List<T> {
+        val collected = mutableListOf<T>()
+        first?.items?.let { collected.addAll(it) }
+
+        val followed = mutableSetOf<PaginationStrategy>()
+        var cursor = first?.nextPagination
+        while (cursor != null && followed.size < MAX_COLLECTION_PAGES) {
+            if (!followed.add(cursor)) break
+            val page = loadPage(cursor) ?: break
+            if (page.items.isEmpty()) break
+            collected.addAll(page.items)
+            cursor = page.nextPagination
+        }
+        return collected
     }
 
     private fun isTrackBlacklisted(
