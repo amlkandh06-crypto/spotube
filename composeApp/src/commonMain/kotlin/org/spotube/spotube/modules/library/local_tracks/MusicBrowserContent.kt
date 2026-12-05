@@ -55,6 +55,7 @@ import org.spotube.spotube.modules.library.local_tracks.media.MusicFileDetails
 import org.spotube.spotube.resources.iconsax.*
 import spotube.composeapp.generated.resources.*
 import kotlin.math.roundToInt
+import org.spotube.spotube.core.ui.motion.AppMotion
 
 private data class BrowserPageSnapshot(
     val pathKey: List<String>,
@@ -143,11 +144,11 @@ internal fun MusicBrowserContent(
                     val forward = targetState.pathKey.size > initialState.pathKey.size
                     val backward = targetState.pathKey.size < initialState.pathKey.size
                     when {
-                        forward -> (slideInHorizontally(tween(200)) { it / 10 } + fadeIn(tween(180))) togetherWith
-                            (slideOutHorizontally(tween(180)) { -it / 10 } + fadeOut(tween(140)))
-                        backward -> (slideInHorizontally(tween(200)) { -it / 10 } + fadeIn(tween(180))) togetherWith
-                            (slideOutHorizontally(tween(180)) { it / 10 } + fadeOut(tween(140)))
-                        else -> fadeIn(tween(150)) togetherWith fadeOut(tween(120))
+                        forward -> (slideInHorizontally(AppMotion.standard()) { it / 10 } + fadeIn(AppMotion.standard())) togetherWith
+                            (slideOutHorizontally(AppMotion.standard()) { -it / 10 } + fadeOut(AppMotion.fast()))
+                        backward -> (slideInHorizontally(AppMotion.standard()) { -it / 10 } + fadeIn(AppMotion.standard())) togetherWith
+                            (slideOutHorizontally(AppMotion.standard()) { it / 10 } + fadeOut(AppMotion.fast()))
+                        else -> fadeIn(AppMotion.standard()) togetherWith fadeOut(AppMotion.fast())
                     }
                 },
                 label = "local-browser-folder-transition"

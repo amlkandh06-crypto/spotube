@@ -98,6 +98,7 @@ import org.spotube.millennium.composables.MillenniumTooltip
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import spotube.composeapp.generated.resources.*
+import org.spotube.spotube.core.ui.motion.AppMotion
 
 @Composable
 fun PlayerQueueContent(
@@ -192,9 +193,9 @@ fun PlayerQueueContent(
                         // placement animations on one row would fight during a drag.
                         Box(
                             Modifier.animateItem(
-                                fadeInSpec = tween(durationMillis = 180),
+                                fadeInSpec = AppMotion.standard(),
                                 placementSpec = null,
-                                fadeOutSpec = tween(durationMillis = 140))
+                                fadeOutSpec = AppMotion.fast())
                         ) {
                             ReorderableItem(reorderableLazyListState, key = item.id) { isDragging ->
                                 QueueItemRow(

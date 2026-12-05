@@ -100,6 +100,7 @@ import spotube.composeapp.generated.resources.settings_plugins_ability_metadata
 import spotube.composeapp.generated.resources.settings_plugins_ability_scrobble
 import spotube.composeapp.generated.resources.settings_plugins_no_plugins
 import spotube.composeapp.generated.resources.plugin_selection_none
+import org.spotube.spotube.core.ui.motion.AppMotion
 
 /** The accent color used for a plugin ability across the whole plugin UI. */
 internal fun PluginAbility.accentColor(): Color = when (this) {
@@ -275,7 +276,7 @@ private fun DefaultAbilityRowContent(
             hovered -> 0.12f
             else -> 0f
         },
-        animationSpec = tween(140))
+        animationSpec = AppMotion.fast())
 
     Row(
         modifier = Modifier

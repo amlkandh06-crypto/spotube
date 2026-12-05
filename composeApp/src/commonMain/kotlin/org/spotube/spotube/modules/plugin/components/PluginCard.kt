@@ -71,6 +71,7 @@ import spotube.composeapp.generated.resources.plugin_action_details
 import spotube.composeapp.generated.resources.plugin_action_login
 import spotube.composeapp.generated.resources.plugin_action_logout
 import spotube.composeapp.generated.resources.plugin_action_remove
+import org.spotube.spotube.core.ui.motion.AppMotion
 
 /**
  * One installed plugin: logo, name, and what it does. The whole row opens its details, which
@@ -93,7 +94,7 @@ internal fun PluginCard(
             hovered -> 0.12f
             else -> 0f
         },
-        animationSpec = tween(140))
+        animationSpec = AppMotion.fast())
     Row(
         modifier = Modifier
             .fillMaxWidth()

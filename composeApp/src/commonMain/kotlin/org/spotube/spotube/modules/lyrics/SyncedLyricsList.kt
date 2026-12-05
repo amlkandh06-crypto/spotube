@@ -60,6 +60,7 @@ import com.composeunstyled.Text
 import org.spotube.plugin_interfaces.plugin_apis.lyrics.LyricsLine
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.millennium.theme.MillenniumTheme
+import org.spotube.spotube.core.ui.motion.AppMotion
 
 private const val LYRICS_BLANK_LINE = "\u266A"
 
@@ -154,9 +155,9 @@ private fun ImmersiveLyricLine(
         2 -> 0.5f
         else -> 0.32f
     }
-    val alpha by animateFloatAsState(targetAlpha, tween(300))
-    val scale by animateFloatAsState(if (isCurrent) 1f else 0.9f, tween(300))
-    val color by animateColorAsState(line.textStyle.color, tween(300))
+    val alpha by animateFloatAsState(targetAlpha, AppMotion.emphasized())
+    val scale by animateFloatAsState(if (isCurrent) 1f else 0.9f, AppMotion.emphasized())
+    val color by animateColorAsState(line.textStyle.color, AppMotion.emphasized())
     val hoverBackground by animateColorAsState(
         if (hovered && !isCurrent) colors.accent.copy(alpha = 0.10f) else Color.Transparent
     )
