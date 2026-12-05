@@ -34,6 +34,7 @@ import org.spotube.spotube.core.di.injectLogger
 import org.koin.core.component.KoinComponent
 import org.spotube.spotube.modules.library.LibraryRepository
 import org.spotube.spotube.modules.saved_tracks.SavedTracksRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -126,7 +127,7 @@ class SearchScreenViewModel(
     }
 
     private suspend fun loadCurrentUser() {
-        runCatching {
+        runCatchingSearch {
             _currentUserId.value = libraryRepository.currentUser()?.id
         }.onFailure { e ->
             logger.e(e) { "Failed to load current user" }
@@ -246,7 +247,7 @@ class SearchScreenViewModel(
 
     private fun loadSupportedSearchTypes() {
         viewModelScope.launch {
-            runCatching {
+            runCatchingSearch {
                 repository.loadSupportedSearchTypes()
             }.onSuccess { supportedTypes ->
                 val ordered = SEARCH_TYPES_ORDER.filter { it in supportedTypes }
@@ -312,7 +313,7 @@ class SearchScreenViewModel(
             users = SearchPagedState(isLoading = true))
 
         if (MetadataSupportedSearchType.ALL in supported) {
-            runCatching {
+            runCatchingSearch {
                 repository.searchAll(query)
             }.onSuccess { results ->
                 val tracks = results.filterIsInstance<MetadataSearchResult.Track>().map { it.data }
@@ -390,7 +391,7 @@ class SearchScreenViewModel(
             }
         )
 
-        runCatching {
+        runCatchingSearch {
             repository.searchTracks(query, pagination)
         }.onSuccess { page ->
             val mergedItems = if (reset) {
@@ -432,7 +433,7 @@ class SearchScreenViewModel(
             }
         )
 
-        runCatching {
+        runCatchingSearch {
             repository.searchAlbums(query, pagination)
         }.onSuccess { page ->
             val mergedItems = if (reset) {
@@ -472,7 +473,7 @@ class SearchScreenViewModel(
             }
         )
 
-        runCatching {
+        runCatchingSearch {
             repository.searchArtists(query, pagination)
         }.onSuccess { page ->
             val mergedItems = if (reset) {
@@ -512,7 +513,7 @@ class SearchScreenViewModel(
             }
         )
 
-        runCatching {
+        runCatchingSearch {
             repository.searchPlaylists(query, pagination)
         }.onSuccess { page ->
             val mergedItems = if (reset) {
@@ -552,7 +553,7 @@ class SearchScreenViewModel(
             }
         )
 
-        runCatching {
+        runCatchingSearch {
             repository.searchUsers(query, pagination)
         }.onSuccess { page ->
             val mergedItems = if (reset) {
@@ -623,4 +624,20 @@ class SearchScreenViewModel(
                 .take(RECENT_SEARCHES_LIMIT)
         }.getOrDefault(emptyList())
     }
+}
+
+/**
+ * [runCatching] that lets cancellation through.
+ *
+ * Every search job is cancelled on the next keystroke (`onQueryChange` cancels `queryJob`), and
+ * plain runCatching caught that CancellationException too: the superseded request then reported
+ * its cancellation as a search error ("StandaloneCoroutine was cancelled") in the results area,
+ * and the coroutine kept running instead of stopping.
+ */
+private inline fun <T> runCatchingSearch(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Throwable) {
+    Result.failure(e)
 }
