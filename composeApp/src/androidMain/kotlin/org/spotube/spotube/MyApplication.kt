@@ -18,6 +18,7 @@
 package org.spotube.spotube
 
 import android.app.Application
+import org.spotube.spotube.core.crash.CrashGuard
 import org.spotube.spotube.core.di.initKoin
 import org.spotube.spotube.core.paths.Paths
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,10 @@ class MyApplication : Application(), KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
+        // Before anything else can throw: from here on a crash leaves a trace, and the crash the
+        // previous run ended on is read back and logged.
+        CrashGuard.install(this)
+        CrashGuard.reportPreviousCrash(this)
         Paths.init(this)
         initKoin {
             androidContext(this@MyApplication)

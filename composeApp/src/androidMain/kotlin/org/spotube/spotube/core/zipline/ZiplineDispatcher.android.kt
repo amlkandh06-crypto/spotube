@@ -18,11 +18,16 @@
 package org.spotube.spotube.core.zipline
 
 import kotlinx.coroutines.asCoroutineDispatcher
+import org.spotube.spotube.core.crash.CrashGuard
 import java.util.concurrent.Executors
 
 actual fun createZiplineDispatcher(): ZiplineDispatcher {
     val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(null, runnable, "Zipline", 8L * 1024 * 1024) // 8 MiB stack for QuickJS compile()
+            // A plugin that throws inside its own callback, off the coroutine that called it, lands
+            // on this thread. Without a handler that kills the process; with one it costs the call
+            // in flight and nothing else.
+            .also(CrashGuard::installThreadGuard)
     }
     val dispatcher = executor.asCoroutineDispatcher()
     return ZiplineDispatcher(dispatcher) {
