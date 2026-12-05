@@ -127,6 +127,13 @@ class DownloadManager(
         private const val NOTIFIED_FAILED = -2
         private const val SEGMENT_COUNT = 4
         private const val CHUNK_SIZE = 64 * 1024
+
+        /**
+         * How often a running download may publish progress. A 64 KB chunk is far smaller than a
+         * progress bar can show, and every publish rebuilt the whole downloads map and recomposed
+         * the list, so the rate is capped at ~10 updates a second instead of one per chunk.
+         */
+        private const val PROGRESS_EMIT_INTERVAL_MS = 100L
     }
 
     @OptIn(ExperimentalAtomicApi::class)
@@ -535,15 +542,28 @@ class DownloadManager(
         totalSize: Long
     ) {
         val buffer = ByteArray(CHUNK_SIZE)
+        var pendingBytes = 0L
+        var lastEmitAtMs = 0L
         fileSystem.sink(outputPath).buffer().use { sink ->
             while (true) {
                 val read = channel.readAvailable(buffer, 0, buffer.size)
                 if (read < 0) break
                 if (read == 0) continue
                 sink.write(buffer, 0, read)
-                updateProgress(itemId, read.toLong(), totalSize)
+                pendingBytes += read
+                // Coalesce progress into ~10 updates a second. Four segments per download and four
+                // downloads at once meant up to sixteen streams each publishing on every chunk, and
+                // each publish copies the downloads map and emits to every collector.
+                val now = Clock.System.now().toEpochMilliseconds()
+                if (now - lastEmitAtMs >= PROGRESS_EMIT_INTERVAL_MS) {
+                    updateProgress(itemId, pendingBytes, totalSize)
+                    pendingBytes = 0L
+                    lastEmitAtMs = now
+                }
             }
         }
+        // Flush the tail so the byte count and progress end exactly where the file does.
+        if (pendingBytes > 0) updateProgress(itemId, pendingBytes, totalSize)
     }
 
     private fun updateProgress(id: String, bytesJustRead: Long, totalSize: Long) {
