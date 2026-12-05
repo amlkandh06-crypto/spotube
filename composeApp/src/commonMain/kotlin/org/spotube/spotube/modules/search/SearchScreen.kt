@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -346,6 +347,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                // The search field stays put; the results stop at the keyboard instead of
+                // running underneath it.
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
