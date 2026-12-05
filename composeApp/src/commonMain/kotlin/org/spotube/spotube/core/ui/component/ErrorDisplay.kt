@@ -119,7 +119,8 @@ fun ErrorDisplay(
             textAlign = TextAlign.Center)
 
         Text(
-            text = stringResource(Res.string.error_description),
+            // Say what went wrong in words the user can act on; the raw text stays below.
+            text = errorExplanation(remember(errorMessage) { classifyError(errorMessage) }),
             style = look.descriptionStyle,
             textAlign = TextAlign.Center)
 

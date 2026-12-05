@@ -1077,6 +1077,15 @@
     <!-- Error display -->
     <string name="error_title">We're Truly Sorry</string>
     <string name="error_description">Something isn't working right now. Your experience matters to us, and we're doing our best to fix this. Please try again or check the error details below.</string>
+    <string name="error_explain_offline">You are offline. Check your connection and try again.</string>
+    <string name="error_explain_timeout">The server took too long to answer. Try again.</string>
+    <string name="error_explain_connection">Could not reach the server. Try again in a moment.</string>
+    <string name="error_explain_auth">This source needs you to sign in again.</string>
+    <string name="error_explain_not_found">That item is not there any more. It may have been removed.</string>
+    <string name="error_explain_rate_limited">Too many requests right now. Wait a minute and try again.</string>
+    <string name="error_explain_server">The source is having trouble. Try again later.</string>
+    <string name="error_explain_security">The secure connection to the server failed.</string>
+    <string name="error_explain_plugin">The source plugin did not answer. Check that it is installed and enabled.</string>
     <string name="error_details">Error Details</string>
     <string name="error_copy_to_clipboard">Copy to clipboard</string>
     <string name="error_view_full_log">View full log</string>

@@ -634,6 +634,15 @@
     <!-- Error display -->
     <string name="error_title">نعتذر بشدة</string>
     <string name="error_description">هناك خلل ما في الوقت الحالي. تجربتك تهمنا، ونبذل قصارى جهدنا لإصلاح ذلك. يُرجى المحاولة مرة أخرى أو مراجعة تفاصيل الخطأ أدناه.</string>
+    <string name="error_explain_offline">أنت غير متصل. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="error_explain_timeout">استغرق الخادم وقتًا طويلًا للرد. حاول مرة أخرى.</string>
+    <string name="error_explain_connection">تعذّر الوصول إلى الخادم. حاول مرة أخرى بعد قليل.</string>
+    <string name="error_explain_auth">يحتاج هذا المصدر إلى تسجيل الدخول من جديد.</string>
+    <string name="error_explain_not_found">هذا العنصر لم يعد موجودًا. ربما تم حذفه.</string>
+    <string name="error_explain_rate_limited">طلبات كثيرة الآن. انتظر دقيقة وحاول مرة أخرى.</string>
+    <string name="error_explain_server">المصدر يواجه مشكلة الآن. حاول لاحقًا.</string>
+    <string name="error_explain_security">فشل الاتصال الآمن بالخادم.</string>
+    <string name="error_explain_plugin">إضافة المصدر لم تستجب. تأكد من أنها مثبّتة ومفعّلة.</string>
     <string name="error_details">تفاصيل الخطأ</string>
     <string name="error_copy_to_clipboard">نسخ إلى الحافظة</string>
     <string name="error_view_full_log">عرض السجل الكامل</string>
