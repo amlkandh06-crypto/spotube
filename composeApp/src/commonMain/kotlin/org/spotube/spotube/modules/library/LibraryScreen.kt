@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.library
 
+import org.spotube.spotube.core.ui.motion.AppMotion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -132,8 +133,8 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
     Column(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = !inCompactLocalFolder,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
+            enter = expandVertically(AppMotion.fast()) + fadeIn(AppMotion.fast()),
+            exit = shrinkVertically(AppMotion.fast()) + fadeOut(AppMotion.fast())
         ) {
             Column(Modifier.fillMaxWidth()) {
                 ApplicationMainBar(

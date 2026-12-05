@@ -29,12 +29,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
-import org.spotube.millennium.theme.MillenniumColorSchemes
 import org.spotube.millennium.theme.MillenniumDarkThemeComponents
 import org.spotube.millennium.theme.MillenniumLightThemeComponents
 import org.spotube.millennium.theme.MillenniumPalette
 import org.spotube.millennium.theme.MillenniumThemeComponents
-import org.spotube.millennium.theme.resolve
+import org.spotube.spotube.core.ui.theming.brandBottomNavigationBarTheme
+import org.spotube.spotube.core.ui.theming.brandColors
 import org.spotube.spotube.core.ui.theming.compactModalBottomSheetTheme
 import org.spotube.spotube.modules.settings.UserSettingsSource
 
@@ -46,6 +46,7 @@ internal fun appBaseComponents(dark: Boolean): MillenniumThemeComponents =
                 properties = base.topAppBarTheme.properties.copy(separatorColor = androidx.compose.ui.graphics.Color.Transparent)
             ),
             modalBottomSheetTheme = compactModalBottomSheetTheme(),
+            bottomNavigationBarTheme = brandBottomNavigationBarTheme(),
         )
     }
 
@@ -97,7 +98,7 @@ class PrecompiledTheme internal constructor(
             assets = loaded?.assets ?: ThemeAssets.Empty,
             parameters = parameters,
             env = env,
-            baseColors = MillenniumColorSchemes().resolve(palette, isDark),
+            baseColors = brandColors(palette, isDark),
             baseComponents = appBaseComponents(isDark),
             parseProblems = loaded?.problems.orEmpty(),
         )

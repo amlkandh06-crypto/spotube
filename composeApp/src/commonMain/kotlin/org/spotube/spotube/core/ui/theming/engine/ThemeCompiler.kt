@@ -56,6 +56,7 @@ import org.spotube.millennium.theme.MillenniumSurfaceStyle
 import org.spotube.millennium.theme.MillenniumControlStateProperty
 import org.spotube.millennium.theme.MillenniumThemeComponents
 import org.spotube.millennium.theme.gelBrush
+import org.spotube.spotube.core.ui.theming.brandBackground
 import org.spotube.spotube.core.ui.theming.AppDefaultShapes
 import org.spotube.spotube.core.ui.theming.AppDefaultTypography
 import org.spotube.spotube.core.ui.theming.AppShapes
@@ -112,7 +113,17 @@ fun compileTheme(
     parseProblems: Set<String> = emptySet(),
 ): CompiledTheme {
     if (doc == null) {
-        return CompiledTheme(baseColors, baseComponents, AppDefaultShapes, AppDefaultTypography, appComponents = stockAppComponents(baseColors), problems = parseProblems.toList())
+        return CompiledTheme(
+            colors = baseColors,
+            components = baseComponents,
+            shapes = AppDefaultShapes,
+            typography = AppDefaultTypography,
+            appComponents = stockAppComponents(baseColors),
+            // Nocturne takes depth from tone and hairlines, not from inner rims and orbs.
+            surface = MillenniumSurfaceStyle(shadows = true, glow = false),
+            appBackground = brandBackground(baseColors),
+            problems = parseProblems.toList(),
+        )
     }
     val compiler = ThemeCompiler(doc, assets, parameters, env, baseColors, baseComponents, parseProblems)
     return try {

@@ -76,12 +76,12 @@ internal fun MediaCardSurface(
     val lit = remember { LastLit() }
     if (active != null) lit.state = active
     val hot = slot[lit.state]
+    // Press feedback is the highlight only. Animating scale meant a graphicsLayer on every card
+    // in every grid, which is the one thing that made scrolling the library feel heavy.
     val highlight by animateFloatAsState(if (active != null) 1f else 0f, tween(hot.transitionMillis))
-    val scale by animateFloatAsState(if (active == AppState.Pressed) hot.scale else rest.scale, tween(rest.scaleMillis))
     val shape = rest.shape
     Box(
         modifier.width(rest.width)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
             .millenniumSurface(
                 background = rest.background ?: Transparent,
                 shape = shape,

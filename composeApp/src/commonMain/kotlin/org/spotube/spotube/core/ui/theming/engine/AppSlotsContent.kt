@@ -250,7 +250,7 @@ object ContentSlots {
             val c = b.colors
             MediaListTileProps(
                 background = if (st == AppState.Selected) null else b.panel,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
                 borderColor = when (st) {
                     AppState.Error -> c.danger.copy(alpha = 0.5f)
                     AppState.Selected -> null
@@ -294,7 +294,7 @@ object ContentSlots {
         defaults = { b, _ ->
             MediaArtworkProps(
                 background = b.bevel,
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(10.dp),
                 borderColor = b.colors.border,
                 borderWidth = 1.dp,
                 placeholderSize = 24.dp,
@@ -319,7 +319,7 @@ object ContentSlots {
             EmptyStateProps(
                 padding = 24.dp, maxWidth = 360.dp, spacing = 12.dp,
                 iconBoxSize = 64.dp,
-                iconBoxShape = RoundedCornerShape(14.dp),
+                iconBoxShape = RoundedCornerShape(18.dp),
                 iconBoxBackground = b.bevel,
                 iconBoxBorderColor = b.colors.border,
                 iconBoxBorderWidth = 1.dp,
@@ -537,7 +537,7 @@ object ContentSlots {
                 subtitleStyle = t.bodySmall.copy(color = Color.White.copy(alpha = 0.85f)),
                 buttonSize = 44.dp, buttonTint = Color.White,
                 buttonBlur = 20.dp, buttonGlassTint = Color.White.copy(alpha = 0.1f),
-                fadeMillis = 300,
+                fadeMillis = 160,
             )
         },
         apply = { p, r ->

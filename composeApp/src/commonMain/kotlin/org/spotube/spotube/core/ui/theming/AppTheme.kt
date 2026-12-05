@@ -169,28 +169,36 @@ data class AppTypography(
 private fun style(
     size: Int,
     lineHeight: Int,
-    weight: FontWeight = FontWeight.Normal
+    weight: FontWeight = FontWeight.Normal,
+    family: FontFamily = FontFamily.SansSerif,
+    tracking: Float = 0f
 ): TextStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = family,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
-    fontWeight = weight
+    fontWeight = weight,
+    letterSpacing = tracking.sp
 )
 
+/**
+ * Nocturne's two-voice scale. Display and section headings are set in the platform serif, which is
+ * what makes a screen read as editorial rather than as a list; everything the user operates stays in
+ * the platform sans, with tracking that tightens as the size grows so long titles hold together.
+ */
 val AppDefaultTypography = AppTypography(
-    displaySmall = style(36, 44),
-    headlineLarge = style(32, 40),
-    headlineMedium = style(28, 36),
-    headlineSmall = style(24, 32),
-    titleLarge = style(22, 28, FontWeight.Medium),
-    titleMedium = style(16, 24, FontWeight.Medium),
-    titleSmall = style(14, 20, FontWeight.Medium),
+    displaySmall = style(40, 46, FontWeight.SemiBold, FontFamily.Serif, -0.6f),
+    headlineLarge = style(34, 40, FontWeight.SemiBold, FontFamily.Serif, -0.5f),
+    headlineMedium = style(29, 36, FontWeight.SemiBold, FontFamily.Serif, -0.4f),
+    headlineSmall = style(25, 32, FontWeight.Medium, FontFamily.Serif, -0.3f),
+    titleLarge = style(22, 28, FontWeight.SemiBold, FontFamily.SansSerif, -0.3f),
+    titleMedium = style(16, 22, FontWeight.SemiBold, FontFamily.SansSerif, -0.1f),
+    titleSmall = style(14, 20, FontWeight.Medium, FontFamily.SansSerif, 0f),
     bodyLarge = style(16, 24),
-    bodyMedium = style(14, 20),
-    bodySmall = style(12, 16),
-    labelLarge = style(14, 20, FontWeight.Medium),
-    labelMedium = style(12, 16, FontWeight.Medium),
-    labelSmall = style(11, 16, FontWeight.Medium)
+    bodyMedium = style(14, 21),
+    bodySmall = style(12, 17),
+    labelLarge = style(14, 20, FontWeight.Medium, FontFamily.SansSerif, 0.1f),
+    labelMedium = style(12, 16, FontWeight.Medium, FontFamily.SansSerif, 0.2f),
+    labelSmall = style(11, 15, FontWeight.Medium, FontFamily.SansSerif, 0.3f)
 )
 
 /** Corner shapes used by the app. */
@@ -202,9 +210,9 @@ data class AppShapes(
 )
 
 val AppDefaultShapes = AppShapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp)
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp)
 )
 
 val LocalAppColors =

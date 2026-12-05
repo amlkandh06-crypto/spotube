@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.shell
 
+import org.spotube.spotube.core.ui.motion.AppMotion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -72,8 +73,8 @@ fun OfflineIndicator(modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn() + slideInVertically { -it / 3 },
-        exit = fadeOut()
+        enter = fadeIn(AppMotion.fast()) + slideInVertically(AppMotion.fast()) { -it / 3 },
+        exit = fadeOut(AppMotion.fast())
     ) {
         Row(
             modifier = Modifier

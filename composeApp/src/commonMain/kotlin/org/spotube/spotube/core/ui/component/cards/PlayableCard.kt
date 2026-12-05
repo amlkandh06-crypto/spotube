@@ -18,6 +18,7 @@
 package org.spotube.spotube.core.ui.component.cards
 
 
+import org.spotube.spotube.core.ui.motion.AppMotion
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
@@ -224,8 +225,8 @@ fun PlayableCard(
                         this@Column.AnimatedVisibility(
                             visible = highlighted || touchInput || (isPlaying && onPlay != null) ||
                                 playLoading || addToQueueLoading,
-                            enter = fadeIn(),
-                            exit = fadeOut()
+                            enter = fadeIn(AppMotion.fast()),
+                            exit = fadeOut(AppMotion.fast())
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,

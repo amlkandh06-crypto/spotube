@@ -19,6 +19,7 @@ package org.spotube.spotube.core.ui.component
 
 
 
+import org.spotube.spotube.core.ui.motion.AppMotion
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.ContentSlots
@@ -719,7 +720,7 @@ private fun TrackListRow(
                         contentAlignment = Alignment.Center) {
                         AnimatedContent(
                             targetState = isRowHovered,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            transitionSpec = { fadeIn(AppMotion.fast()) togetherWith fadeOut(AppMotion.fast()) },
                             label = "index-checkbox") { hovered ->
                             if (hovered) {
                                 MillenniumCheckbox(

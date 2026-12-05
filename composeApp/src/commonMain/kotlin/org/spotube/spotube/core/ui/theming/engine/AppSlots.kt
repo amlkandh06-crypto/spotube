@@ -130,17 +130,17 @@ object AppSlots {
                     b.flat -> SolidColor(c.raised)
                     else -> Brush.verticalGradient(listOf(c.raised, c.surface))
                 },
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(18.dp),
                 borderColor = when {
                     st == AppState.Focused -> c.accent
                     lit -> c.border
                     else -> c.border.copy(alpha = 0f)
                 },
                 borderWidth = if (st == AppState.Focused) 2.dp else 1.dp,
-                shadowElevation = if (lit) 4.dp else 0.dp,
+                shadowElevation = 0.dp,
                 innerGlowColor = if (lit) c.highlight.copy(alpha = 0.4f) else c.highlight.copy(alpha = 0f),
                 scale = if (st == AppState.Pressed) 0.985f else 1f,
-                transitionMillis = 140,
+                transitionMillis = 90,
                 scaleMillis = 100,
             )
         },
@@ -164,7 +164,7 @@ object AppSlots {
     val MediaCardArtwork = AppSlot(
         component = "mediaCard", variant = "artwork",
         defaults = { _, _ ->
-            MediaCardArtworkProps(shape = RoundedCornerShape(8.dp), actionPadding = 8.dp, actionSize = 34.dp, actionSpacing = 8.dp)
+            MediaCardArtworkProps(shape = RoundedCornerShape(12.dp), actionPadding = 10.dp, actionSize = 36.dp, actionSpacing = 8.dp)
         },
         apply = { p, r ->
             p.copy(
@@ -201,13 +201,13 @@ object AppSlots {
         defaults = { b, _ ->
             FloatingPlayerRootProps(
                 background = b.panel,
-                shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+                shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
                 borderColor = b.colors.border,
                 borderWidth = 1.dp,
                 shadowElevation = 0.dp,
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                horizontalMargin = 0.dp,
-                progressHeight = 2.dp,
+                contentPadding = PaddingValues(horizontal = 14.dp),
+                horizontalMargin = 10.dp,
+                progressHeight = 3.dp,
                 progressSpacing = 10.dp,
                 controlsSpacing = 8.dp,
             )

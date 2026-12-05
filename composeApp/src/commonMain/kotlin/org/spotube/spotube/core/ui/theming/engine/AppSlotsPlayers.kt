@@ -141,7 +141,7 @@ object PlayersSlots {
 
     val LargePlayerArtwork = AppSlot(
         component = "largePlayer", variant = "artwork",
-        defaults = { b, _ -> LargePlayerArtworkProps(52.dp, RoundedCornerShape(12.dp), b.colors.raised, 12.dp) },
+        defaults = { b, _ -> LargePlayerArtworkProps(52.dp, RoundedCornerShape(16.dp), b.colors.raised, 12.dp) },
         apply = { p, r ->
             p.copy(
                 size = r.dp("size", p.size),
@@ -195,7 +195,7 @@ object PlayersSlots {
 
     val ExpandedPlayerArtwork = AppSlot(
         component = "expandedPlayer", variant = "artwork",
-        defaults = { b, _ -> ExpandedPlayerArtworkProps(0.84f, RoundedCornerShape(22.dp), b.colors.raised, PaddingValues(top = 20.dp, bottom = 24.dp)) },
+        defaults = { b, _ -> ExpandedPlayerArtworkProps(0.88f, RoundedCornerShape(30.dp), b.colors.raised, PaddingValues(top = 12.dp, bottom = 28.dp)) },
         apply = { p, r ->
             p.copy(
                 widthFraction = r.float("widthFraction", p.widthFraction).coerceIn(0.2f, 1f),
@@ -224,11 +224,11 @@ object PlayersSlots {
         component = "expandedPlayer", variant = "transport",
         defaults = { b, _ ->
             ExpandedPlayerTransportProps(
-                seekPadding = PaddingValues(top = 20.dp),
+                seekPadding = PaddingValues(top = 24.dp),
                 timePadding = PaddingValues(top = 2.dp),
                 timeStyle = b.typography.labelSmall.copy(color = b.colors.muted),
-                controlsPadding = PaddingValues(top = 16.dp, bottom = 12.dp),
-                playIconSize = 30.dp,
+                controlsPadding = PaddingValues(top = 20.dp, bottom = 16.dp),
+                playIconSize = 34.dp,
                 activeTint = b.colors.accent,
                 inactiveTint = b.colors.muted,
             )

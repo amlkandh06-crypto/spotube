@@ -37,9 +37,9 @@ import androidx.compose.animation.core.tween
  * quietly change the feel of any animation.
  */
 object AppMotion {
-    const val FastMillis = 140
-    const val StandardMillis = 200
-    const val EmphasizedMillis = 300
+    const val FastMillis = 90
+    const val StandardMillis = 130
+    const val EmphasizedMillis = 180
 
     fun <T> fast(): TweenSpec<T> = tween(durationMillis = FastMillis, easing = FastOutSlowInEasing)
 

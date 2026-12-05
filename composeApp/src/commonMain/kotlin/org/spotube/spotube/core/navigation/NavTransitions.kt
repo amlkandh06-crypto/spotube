@@ -33,11 +33,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 
-private const val TRANSITION_DURATION_MILLIS = 300
-private const val FADE_THROUGH_OUT_MILLIS = 90
+private const val TRANSITION_DURATION_MILLIS = 170
+private const val FADE_THROUGH_OUT_MILLIS = 60
 private const val FADE_THROUGH_SCALE = 0.94f
-private const val SLIDE_FRACTION = 0.25f
-private const val BEHIND_SLIDE_FRACTION = 0.1f
+private const val SLIDE_FRACTION = 0.16f
+private const val BEHIND_SLIDE_FRACTION = 0.06f
 private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 // NavEntry.contentKey defaults to key.toString()
@@ -55,11 +55,10 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.isTabSwitch(): Boolean
 
 /** Material fade-through: the old tab fades out, the new one fades in while scaling up slightly. */
 private fun fadeThrough(): ContentTransform {
+    // Fade only: the scale-up was a third property animated on every tab switch for no
+    // readability gain, and a scaling surface costs a layer on the incoming screen.
     val enter = fadeIn(
         tween(TRANSITION_DURATION_MILLIS - FADE_THROUGH_OUT_MILLIS, FADE_THROUGH_OUT_MILLIS, EmphasizedDecelerate)
-    ) + scaleIn(
-        tween(TRANSITION_DURATION_MILLIS - FADE_THROUGH_OUT_MILLIS, FADE_THROUGH_OUT_MILLIS, EmphasizedDecelerate),
-        initialScale = FADE_THROUGH_SCALE
     )
     return enter togetherWith fadeOut(tween(FADE_THROUGH_OUT_MILLIS))
 }
@@ -79,14 +78,14 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.stackTransition(
     val exit: ExitTransition
     if (forward) {
         enter = slideInHorizontally(slide) { (it * SLIDE_FRACTION).toInt() } +
-            fadeIn(tween(TRANSITION_DURATION_MILLIS * 2 / 3))
+            fadeIn(tween(TRANSITION_DURATION_MILLIS))
         exit = slideOutHorizontally(slide) { -(it * BEHIND_SLIDE_FRACTION).toInt() } +
-            fadeOut(tween(TRANSITION_DURATION_MILLIS / 2))
+            fadeOut(tween(TRANSITION_DURATION_MILLIS))
     } else {
         enter = slideInHorizontally(slide) { -(it * BEHIND_SLIDE_FRACTION).toInt() } +
-            fadeIn(tween(TRANSITION_DURATION_MILLIS * 2 / 3))
+            fadeIn(tween(TRANSITION_DURATION_MILLIS))
         exit = slideOutHorizontally(slide) { (it * SLIDE_FRACTION).toInt() } +
-            fadeOut(tween(TRANSITION_DURATION_MILLIS * 2 / 3))
+            fadeOut(tween(TRANSITION_DURATION_MILLIS))
     }
     return ContentTransform(enter, exit, targetContentZIndex = if (forward) 0f else -1f)
 }
