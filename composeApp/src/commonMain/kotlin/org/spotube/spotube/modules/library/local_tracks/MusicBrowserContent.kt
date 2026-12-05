@@ -365,7 +365,7 @@ private fun BrowserIconButton(icon: ImageVector, label: String, enabled: Boolean
 @Composable
 private fun BrowserFileActions(state: MusicBrowserState, viewModel: LibraryLocalTracksViewModel, modifier: Modifier) {
     val colors = MillenniumTheme.colors
-    Column(modifier.millenniumSurface(background = appPanelBrush(), shape = RoundedCornerShape(14.dp),
+    Column(modifier.millenniumSurface(background = appPanelBrush(), shape = AppTheme.shapes.medium,
         shadowElevation = 6.dp, borderWidth = 1.dp, borderColor = colors.border).padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.End) {
         BrowserFileActionLabel(state, Modifier.padding(horizontal = 6.dp))

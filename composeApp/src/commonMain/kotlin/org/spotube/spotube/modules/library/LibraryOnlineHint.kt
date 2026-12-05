@@ -50,7 +50,7 @@ fun LibraryOnlineHint(
             .fillMaxWidth()
             .millenniumSurface(
                 background = appPanelBrush(),
-                shape = RoundedCornerShape(10.dp),
+                shape = AppTheme.shapes.medium,
                 borderColor = MillenniumTheme.colors.border,
                 borderWidth = 1.dp
             )

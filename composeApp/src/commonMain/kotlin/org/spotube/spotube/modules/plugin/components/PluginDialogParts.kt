@@ -97,7 +97,7 @@ internal fun PluginPanel(
             .fillMaxWidth()
             .millenniumSurface(
                 background = appPanelBrush(),
-                shape = RoundedCornerShape(14.dp),
+                shape = AppTheme.shapes.medium,
                 borderColor = AppTheme.colors.outlineVariant,
                 borderWidth = 1.dp),
         content = content)

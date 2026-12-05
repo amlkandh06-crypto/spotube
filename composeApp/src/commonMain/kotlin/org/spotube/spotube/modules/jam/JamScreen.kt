@@ -162,7 +162,7 @@ private fun JamPanel(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().millenniumSurface(
             background = appPanelBrush(),
-            shape = RoundedCornerShape(10.dp),
+            shape = AppTheme.shapes.medium,
             borderColor = MillenniumTheme.colors.border,
             borderWidth = 1.dp,
             innerGlowColor = MillenniumTheme.colors.highlight.copy(alpha = 0.25f)
