@@ -55,7 +55,17 @@ data class CachedStreamUrl(
 
 private data class CachedAlternatives(
     val pluginId: String,
-    val sources: List<AudioSource>)
+    val sources: List<AudioSource>,
+    val createdAtMs: Long)
+
+/**
+ * Both caches below are per session and only ever grew: a track was removed when a user picked a
+ * different source, never because it was stale. Playing all day left one [CachedStreamUrl] (with
+ * its signed URL, source and stream list) for every track heard plus a whole alternative-source
+ * list per track looked up. They are now trimmed on insert.
+ */
+private const val STREAM_URL_CACHE_MAX_ENTRIES = 64
+private const val ALTERNATIVES_CACHE_MAX_ENTRIES = 16
 
 /**
  * Stream preferences for callers other than playback. The downloader passes the user's *download*
@@ -298,6 +308,7 @@ class StreamingUrlRepository(
             }
             if (cached.expiresAtMs <= now) {
                 logger.v { "Cached stream URL expired for track $trackId" }
+                streamUrlCache.remove(trackId)
                 return@withLock null
             }
             StreamInfo(cached.url, cached.protocol, cached.codec, cached.container)
@@ -314,6 +325,13 @@ class StreamingUrlRepository(
         pluginId: String) {
         val expiresAtMs = Clock.System.now().toEpochMilliseconds() + streamUrlCacheTtlMs
         streamUrlCacheMutex.withLock {
+            val now = Clock.System.now().toEpochMilliseconds()
+            streamUrlCache.entries.removeAll { it.value.expiresAtMs <= now }
+            if (trackId !in streamUrlCache && streamUrlCache.size >= STREAM_URL_CACHE_MAX_ENTRIES) {
+                streamUrlCache.entries.minByOrNull { it.value.expiresAtMs }?.let { oldest ->
+                    streamUrlCache.remove(oldest.key)
+                }
+            }
             streamUrlCache[trackId] = CachedStreamUrl(
                 url = info.url,
                 protocol = info.protocol,
@@ -353,7 +371,15 @@ class StreamingUrlRepository(
 
     suspend fun cacheAlternatives(trackId: String, sources: List<AudioSource>, pluginId: String) {
         alternativesCacheMutex.withLock {
-            alternativesCache[trackId] = CachedAlternatives(pluginId, sources)
+            if (trackId !in alternativesCache && alternativesCache.size >= ALTERNATIVES_CACHE_MAX_ENTRIES) {
+                alternativesCache.entries.minByOrNull { it.value.createdAtMs }?.let { oldest ->
+                    alternativesCache.remove(oldest.key)
+                }
+            }
+            alternativesCache[trackId] = CachedAlternatives(
+                pluginId = pluginId,
+                sources = sources,
+                createdAtMs = Clock.System.now().toEpochMilliseconds())
             logger.v { "Cached ${sources.size} alternative sources for track $trackId" }
         }
     }
