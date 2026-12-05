@@ -82,6 +82,8 @@ fun CollectionDetails(
     imageResource: DrawableResource? = null,
     ownerName: String,
     ownerImageURL: String?,
+    /** "12 songs · 47 min" line under the title; null hides it. */
+    summary: String? = null,
     onOwnerClick: () -> Unit,
     onPlay: () -> Unit,
     onShufflePlay: () -> Unit,
@@ -291,6 +293,14 @@ fun CollectionDetails(
                     TextWithShimmer(
                         text = description,
                         style = if (isCompact) look.compactDescriptionStyle else look.descriptionStyle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                }
+
+                if (!summary.isNullOrBlank()) {
+                    TextWithShimmer(
+                        text = summary,
+                        style = look.ownerStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                 }

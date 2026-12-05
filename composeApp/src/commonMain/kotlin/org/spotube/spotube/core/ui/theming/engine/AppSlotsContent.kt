@@ -473,10 +473,10 @@ object ContentSlots {
                 buttonSpacing = 6.dp,
                 // A collection opens on its cover, so the cover gets the room: a near full-width
                 // square on a phone instead of a thumbnail with the title squeezed beside it.
-                artworkSize = 232.dp, compactArtworkSize = 112.dp,
+                artworkSize = 232.dp, compactArtworkSize = 132.dp,
                 artworkShape = RoundedCornerShape(20.dp),
                 placeholderStyle = t.displaySmall.copy(color = c.muted),
-                titleStyle = t.headlineLarge, compactTitleStyle = t.bodyLarge,
+                titleStyle = t.headlineLarge, compactTitleStyle = t.titleLarge,
                 descriptionStyle = t.bodyMedium.copy(color = c.muted),
                 compactDescriptionStyle = t.labelSmall.copy(color = c.muted),
                 ownerStyle = t.labelSmall.copy(color = c.muted),

@@ -1072,6 +1072,11 @@
     <string name="collection_details_unfollow">Unfollow</string>
     <string name="collection_details_edit_playlist">Edit playlist</string>
     <string name="collection_details_by_owner">By %1$s</string>
+    <plurals name="collection_details_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="collection_details_minutes">%1$d min</string>
 
     <!-- Track options -->
     <string name="track_options_title">Track options</string>

@@ -55,6 +55,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import spotube.composeapp.generated.resources.*
 
@@ -106,6 +107,16 @@ fun CollectionView(
     trackOptionsState: (MetadataTrack) -> TrackOptionsState = { TrackOptionsState() },
     footerContent: (@Composable () -> Unit)? = null,
     trailingContent: @Composable () -> Unit = {}) {
+    val collectionSummary = if (tracks.isEmpty()) {
+        null
+    } else {
+        val minutes = (tracks.sumOf { it.durationMs } / 60_000L).toInt().coerceAtLeast(1)
+        pluralStringResource(
+            Res.plurals.collection_details_song_count, tracks.size, tracks.size) +
+            " · " +
+            stringResource(Res.string.collection_details_minutes, minutes)
+    }
+
     val listState = rememberLazyListState()
     val isCollapsed by remember {
         derivedStateOf {
@@ -162,6 +173,7 @@ fun CollectionView(
                                 imageResource = imageResource,
                                 ownerName = ownerName.ifBlank { stringResource(Res.string.common_unknown) },
                                 ownerImageURL = ownerImageURL,
+                                summary = collectionSummary,
                                 onOwnerClick = onOwnerClick,
                                 onPlay = onPlay,
                                 onShufflePlay = onShufflePlay,
@@ -187,6 +199,7 @@ fun CollectionView(
                             imageResource = imageResource,
                             ownerName = ownerName,
                             ownerImageURL = ownerImageURL,
+                            summary = collectionSummary,
                             onOwnerClick = onOwnerClick,
                             onPlay = onPlay,
                             onShufflePlay = onShufflePlay,

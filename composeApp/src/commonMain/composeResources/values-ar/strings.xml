@@ -629,6 +629,15 @@
     <string name="collection_details_unfollow">إلغاء المتابعة</string>
     <string name="collection_details_edit_playlist">تعديل قائمة التشغيل</string>
     <string name="collection_details_by_owner">بواسطة %1$s</string>
+    <plurals name="collection_details_song_count">
+        <item quantity="zero">لا أغاني</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <string name="collection_details_minutes">%1$d دقيقة</string>
 
     <!-- Track options -->
     <string name="track_options_title">خيارات المقطع</string>
