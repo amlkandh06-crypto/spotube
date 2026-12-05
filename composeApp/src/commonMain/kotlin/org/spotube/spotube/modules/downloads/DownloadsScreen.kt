@@ -19,8 +19,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +37,7 @@ import org.spotube.spotube.core.ui.component.cards.MediaEmptyState
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
+import org.spotube.spotube.modules.shell.LocalAppSnackbarHostState
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxDirectboxReceive
 import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
@@ -44,6 +50,12 @@ import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
+import org.spotube.millennium.composables.MillenniumDialog
+import org.spotube.millennium.composables.MillenniumDialogBody
+import org.spotube.millennium.composables.MillenniumDialogClose
+import org.spotube.millennium.composables.MillenniumDialogFooter
+import org.spotube.millennium.composables.MillenniumDialogHeader
+import org.spotube.millennium.composables.MillenniumDialogTitle
 import org.spotube.millennium.theme.MillenniumTheme
 import org.spotube.millennium.theme.millenniumSurface
 import spotube.composeapp.generated.resources.*
@@ -56,6 +68,10 @@ fun DownloadsScreen(
     topContent: @Composable () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = LocalAppSnackbarHostState.current
+    LaunchedEffect(viewModel, snackbarHostState) {
+        viewModel.toastMessages.collect { message -> snackbarHostState?.showSnackbar(message) }
+    }
     Column(modifier.fillMaxSize()) {
         if (headerInAppBar) {
             ApplicationMainBar(
@@ -71,6 +87,7 @@ fun DownloadsScreen(
             viewModel::cancel,
             viewModel::retry,
             viewModel::remove,
+            viewModel::deleteFile,
             viewModel::clearCompleted,
             Modifier.weight(1f)
                 .then(if (headerInAppBar) Modifier.padding(horizontal = 12.dp) else Modifier),
@@ -133,11 +150,15 @@ internal fun DownloadsContent(
     onCancel: (String) -> Unit,
     onRetry: (String) -> Unit,
     onRemove: (String) -> Unit,
+    onDeleteFile: (String) -> Unit,
     onClearCompleted: () -> Unit,
     modifier: Modifier = Modifier,
     showHeader: Boolean = true
 ) {
     val inset = LocalAppShellBottomInset.current
+    // A finished download can leave the list, the device, or both. Ask which one instead of
+    // quietly doing one of them and calling it "remove".
+    var pendingRemoval by remember { mutableStateOf<DownloadRowUiState?>(null) }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 960.dp).fillMaxSize()) {
             if (showHeader) Row(
@@ -169,7 +190,64 @@ internal fun DownloadsContent(
                         row,
                         { onCancel(row.id) },
                         { onRetry(row.id) },
-                        { onRemove(row.id) })
+                        { pendingRemoval = row })
+                }
+            }
+        }
+    }
+
+    pendingRemoval?.let { item ->
+        DownloadRemovalDialog(
+            title = item.title,
+            onDismiss = { pendingRemoval = null },
+            onRemoveFromList = {
+                pendingRemoval = null
+                onRemove(item.id)
+            },
+            onDeleteFile = {
+                pendingRemoval = null
+                onDeleteFile(item.id)
+            })
+    }
+}
+
+@Composable
+private fun DownloadRemovalDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    onRemoveFromList: () -> Unit,
+    onDeleteFile: () -> Unit
+) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    MillenniumDialog(
+        visible = shown,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.safeDrawingPadding()
+    ) {
+        MillenniumDialogHeader {
+            MillenniumDialogTitle(
+                text = stringResource(Res.string.downloads_removal_title),
+                textStyle = AppTheme.typography.titleMedium)
+            MillenniumDialogClose()
+        }
+        MillenniumDialogBody(scrollable = false) {
+            Text(
+                stringResource(Res.string.downloads_removal_message, title),
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant)
+        }
+        MillenniumDialogFooter {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MillenniumButton(
+                    onClick = onRemoveFromList,
+                    style = MillenniumButtonStyle.Secondary) {
+                    Text(stringResource(Res.string.downloads_remove_from_list))
+                }
+                MillenniumButton(
+                    onClick = onDeleteFile,
+                    style = MillenniumButtonStyle.Danger) {
+                    Text(stringResource(Res.string.downloads_delete_file))
                 }
             }
         }
@@ -240,17 +318,17 @@ internal fun DownloadListRow(
         }
         MillenniumIconButton(
             onClick = when (item.action) {
-                DownloadRowAction.Cancel -> onCancel; DownloadRowAction.Retry -> onRetry; DownloadRowAction.Remove -> onRemove
+                DownloadRowAction.Cancel -> onCancel; DownloadRowAction.Retry -> onRetry; DownloadRowAction.RemoveOrDelete -> onRemove
             },
             modifier = Modifier.size(40.dp), style = MillenniumIconButtonStyle.Secondary
         ) {
             AppIcon(
                 when (item.action) {
-                    DownloadRowAction.Cancel -> Iconsax.IconsaxCloseSquare; DownloadRowAction.Retry -> Iconsax.IconsaxRefreshRight; DownloadRowAction.Remove -> Iconsax.IconsaxTrash
+                    DownloadRowAction.Cancel -> Iconsax.IconsaxCloseSquare; DownloadRowAction.Retry -> Iconsax.IconsaxRefreshRight; DownloadRowAction.RemoveOrDelete -> Iconsax.IconsaxTrash
                 },
                 stringResource(
                     when (item.action) {
-                        DownloadRowAction.Cancel -> Res.string.downloads_action_cancel; DownloadRowAction.Retry -> Res.string.downloads_action_retry; DownloadRowAction.Remove -> Res.string.downloads_action_remove
+                        DownloadRowAction.Cancel -> Res.string.downloads_action_cancel; DownloadRowAction.Retry -> Res.string.downloads_action_retry; DownloadRowAction.RemoveOrDelete -> Res.string.downloads_action_remove
                     }
                 )
             )

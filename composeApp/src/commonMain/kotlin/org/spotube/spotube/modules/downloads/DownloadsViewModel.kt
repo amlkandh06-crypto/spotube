@@ -19,13 +19,18 @@ package org.spotube.spotube.modules.downloads
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
+import org.spotube.spotube.core.i18n.getString
+import spotube.composeapp.generated.resources.Res
 
-enum class DownloadRowAction { Cancel, Retry, Remove }
+enum class DownloadRowAction { Cancel, Retry, RemoveOrDelete }
 
 data class DownloadRowUiState(
     val id: String,
@@ -61,7 +66,7 @@ internal fun downloadsUiState(items: List<DownloadItem>, folder: String = ""): D
                 item.status, progress, (progress * 100).toInt(),
                 item.errorMessage ?: (item.status as? DownloadStatus.Failed)?.error,
                 when (item.status) {
-                    DownloadStatus.Completed -> DownloadRowAction.Remove
+                    DownloadStatus.Completed -> DownloadRowAction.RemoveOrDelete
                     is DownloadStatus.Failed, DownloadStatus.Cancelled -> DownloadRowAction.Retry
                     else -> DownloadRowAction.Cancel
                 }
@@ -106,6 +111,18 @@ class DownloadsViewModel(
 
     fun remove(id: String) {
         downloadManager.remove(id)
+    }
+
+    private val _toastMessages = Channel<String>(Channel.BUFFERED)
+    val toastMessages = _toastMessages.receiveAsFlow()
+
+    /** Deletes the downloaded file itself, and says so when the device refuses. */
+    fun deleteFile(id: String) {
+        viewModelScope.launch {
+            if (!downloadManager.deleteFile(id)) {
+                _toastMessages.trySend(getString(Res.string.downloads_delete_failed))
+            }
+        }
     }
 
     fun clearCompleted() {

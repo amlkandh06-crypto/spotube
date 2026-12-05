@@ -82,6 +82,31 @@ internal actual fun saveDownloadFile(
     }
 }
 
+internal actual fun deleteDownloadedFile(location: String): Boolean {
+    val context = GlobalContext.get().get<Context>()
+    if (location.startsWith("content:")) {
+        val uri = Uri.parse(location)
+        return runCatching {
+            if (DocumentsContract.isDocumentUri(context, uri)) {
+                // SAF folder picked by the user: the document has to be removed through its tree.
+                DocumentsContract.deleteDocument(context.contentResolver, uri)
+            } else {
+                // MediaStore item (Android 10+ fallback when a plain path write was refused).
+                context.contentResolver.delete(uri, null, null) > 0
+            }
+        }.getOrDefault(false)
+    }
+
+    val path = location.removePrefix("file://")
+    return runCatching {
+        val file = File(path)
+        if (!file.exists()) return@runCatching false
+        val deleted = file.delete()
+        if (deleted) MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
+        deleted
+    }.getOrDefault(false)
+}
+
 private fun writeToDocumentTree(
     context: Context,
     treeUri: Uri,

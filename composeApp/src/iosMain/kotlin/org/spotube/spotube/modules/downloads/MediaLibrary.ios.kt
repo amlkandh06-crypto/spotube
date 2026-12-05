@@ -41,3 +41,13 @@ internal actual fun saveDownloadFile(
     fs.copy(sourceFile, finalPath)
     return finalPath.toString()
 }
+
+internal actual fun deleteDownloadedFile(location: String): Boolean {
+    val fs = FileSystem.SYSTEM
+    val path = location.removePrefix("file://").toPath()
+    return runCatching {
+        if (!fs.exists(path)) return@runCatching false
+        fs.delete(path)
+        true
+    }.getOrDefault(false)
+}

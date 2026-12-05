@@ -245,7 +245,12 @@
     <string name="downloads_status_failed_error">Failed: %1$s</string>
     <string name="downloads_action_cancel">Cancel download</string>
     <string name="downloads_action_retry">Retry download</string>
-    <string name="downloads_action_remove">Remove download</string>
+    <string name="downloads_action_remove">Remove or delete download</string>
+    <string name="downloads_removal_title">Remove download?</string>
+    <string name="downloads_removal_message">Take '%1$s' off this list only, or delete the downloaded file from your device too?</string>
+    <string name="downloads_remove_from_list">Remove from list</string>
+    <string name="downloads_delete_file">Delete file</string>
+    <string name="downloads_delete_failed">Could not delete the file</string>
 
     <!-- Shared media items -->
     <string name="media_artist">Artist</string>

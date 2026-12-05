@@ -40,3 +40,10 @@ internal expect fun saveDownloadFile(
     filename: String,
     mimeType: String
 ): String
+
+/**
+ * Deletes a file that [saveDownloadFile] wrote, given back in whatever form it returned:
+ * a regular filesystem path, an Android SAF `content://` document, or a MediaStore `content://` URI.
+ * Returns false when the file is already gone or the platform refused the delete.
+ */
+internal expect fun deleteDownloadedFile(location: String): Boolean

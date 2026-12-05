@@ -85,6 +85,8 @@ data class DownloadItem(
     val totalBytes: Long = 0L,
     val downloadedBytes: Long = 0L,
     val errorMessage: String? = null,
+    /** Where the finished file actually landed (a path or a `content://` URI), so it can be deleted. */
+    val savedLocation: String? = null,
     val track: MetadataTrack? = null)
 
 sealed interface DownloadStatus {
@@ -218,6 +220,26 @@ class DownloadManager(
         }
     }
 
+    /**
+     * Erases the file this download wrote, then drops it from the list.
+     * A download that never reached the disk is only dropped from the list.
+     * Returns false when the platform refused the delete, so the UI can say so instead of
+     * pretending the file is gone.
+     */
+    suspend fun deleteFile(id: String): Boolean {
+        val item = downloadsMap.value[id] ?: return true
+        val location = item.savedLocation
+        if (location != null && !deleteDownloadedFile(location)) {
+            logger.w { "[Download " + id + "] could not delete '" + location + "'" }
+            return false
+        }
+        logger.i { "[Download " + id + "] deleted file '" + location + "'" }
+        downloadsMap.update { it - id }
+        cleanupTempFiles(id)
+        localMediaLibraryCoordinator.scheduleRefresh(reason = "download_deleted")
+        return true
+    }
+
     private suspend fun processQueue() {
         queueMutex.withLock {
             while (true) {
@@ -341,7 +363,10 @@ class DownloadManager(
 
             downloadsMap.update { map ->
                 map[item.id]?.let {
-                    map + (item.id to it.copy(status = DownloadStatus.Completed, progress = 1f))
+                    map + (item.id to it.copy(
+                        status = DownloadStatus.Completed,
+                        progress = 1f,
+                        savedLocation = savedLocation))
                 } ?: map
             }
         } catch (e: CancellationException) {
