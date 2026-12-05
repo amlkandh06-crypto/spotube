@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.shell
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
@@ -135,15 +136,15 @@ fun AppShell(
             snackbarHostState.showSnackbar(message)
         }
     }
-    val isQueueVisible by queueViewModel.isQueueVisible.collectAsState()
-    val isAlternativeVisible by alternativeViewModel.isAlternativeVisible.collectAsState()
-    val isLyricsOverlayVisible by viewModel.isLyricsOverlayVisible.collectAsState()
+    val isQueueVisible by queueViewModel.isQueueVisible.collectAsStateWithLifecycle()
+    val isAlternativeVisible by alternativeViewModel.isAlternativeVisible.collectAsStateWithLifecycle()
+    val isLyricsOverlayVisible by viewModel.isLyricsOverlayVisible.collectAsStateWithLifecycle()
 
     // Downloads keep running after the app is backgrounded, so their progress and completion
     // belong in the notification centre. Ask for that permission once, when the first download
     // starts, instead of on launch where it would arrive with no context.
     val downloadManager: DownloadManager = koinInject()
-    val downloads by downloadManager.downloadsFlow.collectAsState()
+    val downloads by downloadManager.downloadsFlow.collectAsStateWithLifecycle()
     val requestDownloadNotificationPermission = rememberDownloadNotificationPermissionRequester()
     var askedForDownloadNotifications by remember { mutableStateOf(false) }
     LaunchedEffect(downloads) {
@@ -234,7 +235,7 @@ fun AppShell(
             }
         }) {
         val useSidebar = viewModel.useSidebar()
-        val chromeUiState by viewModel.compactChromeUiState.collectAsState()
+        val chromeUiState by viewModel.compactChromeUiState.collectAsStateWithLifecycle()
         val density = LocalDensity.current
         val navigationBarInset = with(density) {
             WindowInsets.navigationBars.getBottom(this).toDp()
@@ -430,7 +431,7 @@ internal fun CompactPlayerOverlay(
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val chromeUiState by viewModel.compactChromeUiState.collectAsState()
+    val chromeUiState by viewModel.compactChromeUiState.collectAsStateWithLifecycle()
 
     val floatingPlayerHeightPx = with(density) { viewModel.floatingPlayerHeight.toPx() }
     val navBarInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()

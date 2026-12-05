@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.shell.alternative_track
 
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.ui.misc.itemsWithUniqueKeys
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
@@ -76,7 +77,7 @@ import spotube.composeapp.generated.resources.*
 fun AlternativeTrackContent(
     viewModel: AlternativeTrackContentViewModel = koinViewModel<AlternativeTrackContentViewModel>(),
     modifier: Modifier = Modifier) {
-    val uiState by viewModel.alternativeTrackUiState.collectAsState()
+    val uiState by viewModel.alternativeTrackUiState.collectAsStateWithLifecycle()
     val searchState = rememberTextFieldState()
 
     LaunchedEffect(uiState.currentTrack?.id) {

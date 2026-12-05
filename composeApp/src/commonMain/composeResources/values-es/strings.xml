@@ -109,7 +109,6 @@
     <string name="settings_section_caching">Caché</string>
     <string name="settings_section_desktop">Escritorio</string>
     <string name="settings_section_updates">Actualizaciones</string>
-    <string name="settings_section_support">Apoyo</string>
     <string name="settings_section_about">Acerca de</string>
 
     <string name="common_close">Cerrar</string>
@@ -378,8 +377,6 @@
     <string name="welcome_app_name">Spotube</string>
     <string name="welcome_brand_freedom">Música, sin ataduras.</string>
     <string name="welcome_brand_quiet_description">Un reproductor de código abierto para todo un mundo de música.\nPara que lo explores. Para que lo hagas tuyo.</string>
-    <string name="welcome_donate_quiet_title">Mantén vivo este proyecto.</string>
-    <string name="welcome_donate_letter">Spotube lo hacen personas, no un negocio de suscripciones. Si se convierte en parte de tu día a día, un pequeño apoyo nos ayuda a darle el cuidado que merece.\n\nGracias por hacerle un hueco al software independiente.</string>
     <string name="welcome_plugins_setup_guide">Empieza con un plugin de catálogo para encontrar canciones y playlists. Elige un plugin de audio para reproducirlas. Las letras y el historial de escucha son opcionales. Descubre un plugin abajo, revisa sus permisos, instálalo y selecciónalo aquí.</string>
     <string name="welcome_plugins_discover">Descubrir plugins</string>
     <string name="welcome_plugins_sources">Tus fuentes</string>
@@ -388,7 +385,6 @@
     <string name="welcome_plugins_discovery_empty">No se encontraron plugins nuevos. También puedes instalar uno desde un enlace o un archivo .smplug arriba.</string>
     <string name="welcome_plugins_discovery_error">La búsqueda de plugins no está disponible ahora. Inténtalo de nuevo o instala uno desde un enlace o archivo.</string>
     <string name="welcome_step_welcome">Bienvenida</string>
-    <string name="welcome_step_support">Apoyo</string>
     <string name="welcome_step_plugins">Plugins</string>
     <string name="welcome_step_guide">Guía</string>
 
@@ -413,31 +409,8 @@
     <string name="welcome_lets_go">¡Vamos!</string>
 
     <!-- Page 2: donations -->
-    <string name="welcome_donate_eyebrow">Nuestros mecenas nos mantienen en marcha</string>
-    <string name="welcome_donate_title">Hecho con pasión. Mantenido gracias a ti.</string>
-    <string name="welcome_donate_message">Spotube es 100 % gratuito, libre y de código abierto: sin anuncios, sin suscripciones, sin rastreo. Cada función existe porque personas como tú decidieron ayudar a que el código siga fluyendo.</string>
-    <string name="welcome_donate_patreon_title">Patreon</string>
-    <string name="welcome_donate_patreon_tag">Mecenas mensual</string>
-    <string name="welcome_donate_patreon_subtitle">Apoya el desarrollo continuo y la infraestructura</string>
-    <string name="welcome_donate_bmac_title">Buy Me a Coffee</string>
-    <string name="welcome_donate_bmac_tag">Un café puntual</string>
-    <string name="welcome_donate_bmac_subtitle">Da energía a una sesión de programación nocturna con una pequeña propina</string>
-    <string name="welcome_donate_opencollective_title">Open Collective</string>
-    <string name="welcome_donate_opencollective_tag">Fondo comunitario</string>
-    <string name="welcome_donate_opencollective_subtitle">Financiación transparente y gestionada por la comunidad</string>
-    <string name="welcome_donate_thanks">Gracias de todo corazón por creer en la música abierta.</string>
-    <string name="welcome_donate_optional">Apoyar es totalmente opcional: Spotube seguirá siendo gratis de todos modos.</string>
-    <string name="welcome_donate_action">Patrocinar</string>
-    <string name="welcome_donate_open_content_description">Abrir %1$s</string>
 
     <!-- Support / donations -->
-    <string name="support_button_label">Apoyar a Spotube</string>
-    <string name="support_dialog_title">Apoyar a Spotube</string>
-    <string name="support_dialog_message">Spotube es gratuito, libre y de código abierto: sin anuncios, sin suscripciones, sin rastreo. Si te alegra el día, plantéate apoyar el proyecto.</string>
-    <string name="support_dialog_reminder_hint">Puedes desactivar estos recordatorios en Ajustes → Apoyo.</string>
-    <string name="support_dialog_dismiss">Quizás más tarde</string>
-    <string name="settings_support_reminders_title">Recordatorios de apoyo</string>
-    <string name="settings_support_reminders_subtitle">Muestra un recordatorio amable para apoyar el proyecto cada 7 días.</string>
 
     <!-- Page 3: plugins -->
     <string name="welcome_plugins_eyebrow">Arquitectura modular</string>
@@ -872,7 +845,6 @@
     <string name="plugin_info_repository">Repositorio</string>
     <string name="plugin_info_contact">Contacto</string>
     <string name="plugin_info_report_bugs">Informar de errores</string>
-    <string name="plugin_support_dialog_title">Apoyar a %1$s</string>
 
     <!-- Plugin discovery -->
     <string name="plugin_discover_badge_official">Oficial</string>

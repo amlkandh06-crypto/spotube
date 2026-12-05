@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.shell
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay
 import androidx.compose.runtime.Composable
@@ -91,13 +92,13 @@ internal fun rememberPlayerUiState(
 ): PlayerUiState {
     val queue by audioPlayerQueue.queueFlow.collectAsState(initial = emptyList())
     // Track and progress as shown: a crossfade keeps the outgoing track up until its midpoint.
-    val currentQueueEntry by nowPlaying.entry.collectAsState()
-    val playerState by audioPlayer.playerStateFlow.collectAsState()
-    val position by nowPlaying.position.collectAsState()
-    val duration by nowPlaying.duration.collectAsState()
-    val loopState by audioPlayer.loopStateFlow.collectAsState()
-    val isShuffling by audioPlayer.shuffleModeFlow.collectAsState()
-    val volume by audioPlayer.volumeFlow.collectAsState()
+    val currentQueueEntry by nowPlaying.entry.collectAsStateWithLifecycle()
+    val playerState by audioPlayer.playerStateFlow.collectAsStateWithLifecycle()
+    val position by nowPlaying.position.collectAsStateWithLifecycle()
+    val duration by nowPlaying.duration.collectAsStateWithLifecycle()
+    val loopState by audioPlayer.loopStateFlow.collectAsStateWithLifecycle()
+    val isShuffling by audioPlayer.shuffleModeFlow.collectAsStateWithLifecycle()
+    val volume by audioPlayer.volumeFlow.collectAsStateWithLifecycle()
     val metadataDuration = (currentQueueEntry?.durationInMilliseconds() ?: 0L).milliseconds
     val fallbackTitle = stringResource(Res.string.player_fallback_title)
     val fallbackArtists = stringResource(Res.string.player_fallback_artists)

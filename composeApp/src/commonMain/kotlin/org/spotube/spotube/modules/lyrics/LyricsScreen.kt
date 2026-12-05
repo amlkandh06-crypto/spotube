@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.lyrics
 
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.ui.theming.appPanelBrush
 import org.spotube.millennium.composables.MillenniumBarsLoader
 import org.spotube.spotube.core.ui.theming.AppIcon
@@ -83,7 +84,7 @@ fun LyricsScreen(
     viewModel: LyricsViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = MillenniumTheme.colors
 
     BoxWithConstraints(

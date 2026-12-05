@@ -109,11 +109,7 @@ data class UserSettings(
     val ignoredAppUpdateVersion: String? = null,
     val ignoredPluginUpdateVersions: Map<String, String> = emptyMap(),
     /** Theme id -> the update version the user chose to ignore. */
-    val ignoredThemeUpdateVersions: Map<String, String> = emptyMap(),
-
-    // Support
-    val supportRemindersEnabled: Boolean = true,
-    val lastSupportReminderEpochMs: Long = 0L)
+    val ignoredThemeUpdateVersions: Map<String, String> = emptyMap())
 
 /** Resolves the selected download location, while preserving older custom-folder settings. */
 fun UserSettings.downloadFolderPath(paths: Paths): String =

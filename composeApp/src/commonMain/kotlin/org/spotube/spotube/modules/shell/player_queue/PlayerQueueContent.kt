@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.shell.player_queue
 
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.millennium.composables.MillenniumDropdownMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -105,8 +106,8 @@ fun PlayerQueueContent(
     viewModel: PlayerQueueContentViewModel = koinViewModel<PlayerQueueContentViewModel>(),
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.queueContentUiState.collectAsState()
-    val saveQueueFormState by viewModel.saveQueueFormState.collectAsState()
+    val state by viewModel.queueContentUiState.collectAsStateWithLifecycle()
+    val saveQueueFormState by viewModel.saveQueueFormState.collectAsStateWithLifecycle()
     val displayItems = state.displayItems
     val filterQuery = state.filterQuery
     val isFiltered = state.isFiltered

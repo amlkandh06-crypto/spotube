@@ -49,9 +49,6 @@ import org.spotube.spotube.modules.library.LibraryTab
 import org.spotube.spotube.modules.settings.SettingsRepository
 import org.spotube.spotube.modules.settings.UserSettings
 import org.spotube.spotube.modules.shell.AppShell
-import org.spotube.spotube.modules.support.LocalSupportPrompt
-import org.spotube.spotube.modules.support.SupportDialog
-import org.spotube.spotube.modules.support.SupportReminderIntervalMillis
 import org.spotube.spotube.modules.update.AppUpdateDialog
 import org.spotube.spotube.modules.update.AppUpdateService
 import org.spotube.spotube.modules.plugin.components.PluginPermissionDialog
@@ -179,40 +176,6 @@ fun App(
     val welcomeRepository: WelcomeRepository = koinInject()
     val showOnboarding by welcomeRepository.shouldShowOnboarding.collectAsStateWithLifecycle()
 
-    var showSupportDialog by remember { mutableStateOf(false) }
-    var supportDialogIsReminder by remember { mutableStateOf(false) }
-
-    // Nudge the user to support the project at most once every seven days, unless they opted
-    // out in Settings. The first eligible launch after onboarding only records the baseline, so
-    // the prompt never appears right after the onboarding donation page.
-    LaunchedEffect(showOnboarding) {
-        if (showOnboarding) return@LaunchedEffect
-        // Read the persisted value rather than the collected state, whose initial value is the
-        // default (0) until DataStore has emitted once.
-        val current = settingsRepository.getCurrentSettings()
-        val now = Clock.System.now().toEpochMilliseconds()
-        // Development override: show the reminder on every launch, regardless of timing or the
-        // "Support reminders" toggle.
-        if (DebugConfig.FORCE_SUPPORT_REMINDER) {
-            supportDialogIsReminder = true
-            showSupportDialog = true
-            settingsRepository.updateSettings(
-                current.copy(lastSupportReminderEpochMs = now))
-            return@LaunchedEffect
-        }
-        if (!current.supportRemindersEnabled) return@LaunchedEffect
-        val last = current.lastSupportReminderEpochMs
-        if (last == 0L) {
-            settingsRepository.updateSettings(
-                current.copy(lastSupportReminderEpochMs = now))
-        } else if (now - last >= SupportReminderIntervalMillis) {
-            supportDialogIsReminder = true
-            showSupportDialog = true
-            settingsRepository.updateSettings(
-                current.copy(lastSupportReminderEpochMs = now))
-        }
-    }
-
     // The app always renders the shell + NavDisplay; onboarding is just the start destination.
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
     val startRoute = if (showOnboarding) Routes.Welcome else Routes.Home
@@ -227,10 +190,7 @@ fun App(
     // Below the navigation state, so switching languages keeps the current screen.
     AppLocaleProvider(userSettings.language) {
         SpotubeTheme(settings = userSettings, precompiled = precompiledTheme, liveContext = themeContext) {
-            CompositionLocalProvider(LocalSupportPrompt provides {
-                supportDialogIsReminder = false
-                showSupportDialog = true
-            }) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     val currentRoute =
                         navigationState.backStacks[navigationState.topLevelRoute]?.last()
@@ -298,10 +258,6 @@ fun App(
                         isConfirming = review.isInstalling,
                         onDismiss = pluginUpdateService::dismissPermissionReview)
                 }
-                SupportDialog(
-                    visible = showSupportDialog,
-                    onDismissRequest = { showSupportDialog = false },
-                    isReminder = supportDialogIsReminder)
             }
         }
     }

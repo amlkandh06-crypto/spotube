@@ -691,7 +691,7 @@ private fun LyricsPreviewCard(
     onExpand: () -> Unit,
     viewModel: LyricsViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val syncedLyrics = uiState.syncedLyrics ?: emptyList()
     val isLoading = uiState.isLoading
     if (syncedLyrics.isEmpty() || isLoading) return
