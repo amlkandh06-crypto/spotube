@@ -26,6 +26,7 @@
     <string name="queue_no_queue_entries">No queue entries</string>
 
     <string name="search_placeholder">Search songs, artists, albums...</string>
+    <string name="search_recent_title">Recent searches</string>
     <string name="search_clear_history">Clear all history</string>
     <string name="search_filter_placeholder">Search...</string>
 

@@ -22,6 +22,7 @@
     <string name="queue_no_queue_entries">لا توجد عناصر في قائمة الانتظار</string>
 
     <string name="search_placeholder">ابحث عن أغانٍ وفنانين وألبومات...</string>
+    <string name="search_recent_title">عمليات بحث حديثة</string>
     <string name="search_clear_history">مسح السجل بالكامل</string>
     <string name="search_filter_placeholder">بحث...</string>
 

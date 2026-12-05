@@ -44,6 +44,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -63,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
@@ -379,6 +382,18 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                 }
             }
 
+            // With an empty field the screen used to show nothing but a hint. Put the searches
+            // this person actually ran here instead: one tap to run one again.
+            if (state.query.isBlank()) {
+                RecentSearchChips(
+                    searches = state.recentSearchSuggestions,
+                    onSelect = { search ->
+                        viewModel.applyRecentSearch(search)
+                        focusManager.clearFocus()
+                    },
+                    onClearAll = { viewModel.clearAllRecentSearches() })
+            }
+
             val searchTabStateHolder = rememberSaveableStateHolder()
             when {
                 state.isLoadingSearchTypes -> {
@@ -593,6 +608,61 @@ private fun SearchBar(
             null
         }
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecentSearchChips(
+    searches: List<String>,
+    onSelect: (String) -> Unit,
+    onClearAll: () -> Unit
+) {
+    if (searches.isEmpty()) return
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.search_recent_title),
+                style = AppTheme.typography.labelMedium,
+                color = AppTheme.colors.onSurfaceVariant
+            )
+            MillenniumIconButton(
+                onClick = onClearAll,
+                modifier = Modifier.size(48.dp),
+                style = MillenniumIconButtonStyle.Quiet
+            ) {
+                AppIcon(
+                    imageVector = Iconsax.IconsaxTrash,
+                    contentDescription = stringResource(Res.string.search_clear_history),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            searches.take(8).forEach { search ->
+                MillenniumButton(
+                    onClick = { onSelect(search) },
+                    style = MillenniumButtonStyle.Secondary
+                ) {
+                    Text(
+                        text = search,
+                        style = AppTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
