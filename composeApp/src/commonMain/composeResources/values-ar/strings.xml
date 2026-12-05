@@ -75,6 +75,8 @@
     <string name="library_local_permission_title">يلزم الوصول إلى الصوت</string>
     <string name="library_local_permission_description">اسمح بالوصول إلى الصوت لتصفح الموسيقى على جهازك.</string>
     <string name="library_local_grant_access">منح الإذن</string>
+    <string name="library_local_permission_denied">الوصول إلى الصوت متوقف لتطبيق Spotube. شغّله من إعدادات التطبيق.</string>
+    <string name="library_local_open_settings">فتح الإعدادات</string>
     <string name="library_local_empty_folders">لم يتم العثور على مجلدات محلية</string>
     <string name="library_local_empty_tracks">لا توجد مقاطع في هذا المجلد</string>
     <string name="library_local_no_results">لا توجد مجلدات أو مقاطع مطابقة</string>

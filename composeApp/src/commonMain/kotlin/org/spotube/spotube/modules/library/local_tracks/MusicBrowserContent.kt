@@ -50,6 +50,7 @@ import org.spotube.spotube.core.ui.component.cards.MediaArtwork
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
+import org.spotube.spotube.modules.library.local_tracks.media.LocalMediaPermissionState
 import org.spotube.spotube.modules.library.local_tracks.media.MusicFileDetails
 import org.spotube.spotube.resources.iconsax.*
 import spotube.composeapp.generated.resources.*
@@ -66,7 +67,7 @@ private data class BrowserPageSnapshot(
 internal fun MusicBrowserContent(
     state: MusicBrowserState,
     viewModel: LibraryLocalTracksViewModel,
-    requestPermission: () -> Unit,
+    permission: LocalMediaPermissionState,
     modifier: Modifier = Modifier,
     fileActionsInAppBar: Boolean = false,
     topBarHidden: Boolean = false
@@ -109,9 +110,21 @@ internal fun MusicBrowserContent(
                 Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(stringResource(Res.string.library_browser_permission), Modifier.weight(1f), style = AppTheme.typography.bodySmall)
-                MillenniumButton(onClick = requestPermission, style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.library_local_grant_access))
+                Text(
+                    stringResource(
+                        if (permission.isPermanentlyDenied) Res.string.library_local_permission_denied
+                        else Res.string.library_browser_permission),
+                    Modifier.weight(1f), style = AppTheme.typography.bodySmall
+                )
+                MillenniumButton(
+                    onClick = if (permission.isPermanentlyDenied) permission.openAppSettings else permission.requestPermission,
+                    style = MillenniumButtonStyle.Secondary
+                ) {
+                    Text(
+                        stringResource(
+                            if (permission.isPermanentlyDenied) Res.string.library_local_open_settings
+                            else Res.string.library_local_grant_access)
+                    )
                 }
             }
             if (!state.hasDialog) BrowserMessage(state)

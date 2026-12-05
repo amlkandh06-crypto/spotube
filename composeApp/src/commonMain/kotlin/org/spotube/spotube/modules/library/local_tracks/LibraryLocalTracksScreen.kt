@@ -85,7 +85,7 @@ fun LibraryLocalTracksScreen(
         isBackEnabled = state.canNavigateBack,
         onBackCompleted = viewModel::back
     )
-    MusicBrowserContent(state, viewModel, permission.requestPermission, modifier, fileActionsInAppBar, topBarHidden)
+    MusicBrowserContent(state, viewModel, permission, modifier, fileActionsInAppBar, topBarHidden)
 }
 
 @Composable
@@ -97,7 +97,9 @@ internal fun LocalTracksContent(
     onPlayFolder: () -> Unit,
     onRequestPermission: () -> Unit,
     modifier: Modifier = Modifier,
-    onManageFolders: () -> Unit = {}
+    onManageFolders: () -> Unit = {},
+    isPermissionPermanentlyDenied: Boolean = false,
+    onOpenSettings: () -> Unit = {}
 ) {
     val inset = LocalAppShellBottomInset.current
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -110,12 +112,16 @@ internal fun LocalTracksContent(
                     Iconsax.IconsaxFolderOpen,
                     stringResource(Res.string.library_local_permission_title),
                     Modifier.padding(bottom = inset),
-                    stringResource(Res.string.library_local_permission_description),
+                    stringResource(
+                        if (isPermissionPermanentlyDenied) Res.string.library_local_permission_denied
+                        else Res.string.library_local_permission_description),
                     action = {
-                        MillenniumButton(onClick = onRequestPermission) {
+                        MillenniumButton(
+                            onClick = if (isPermissionPermanentlyDenied) onOpenSettings else onRequestPermission) {
                             Text(
                                 stringResource(
-                                    Res.string.library_local_grant_access
+                                    if (isPermissionPermanentlyDenied) Res.string.library_local_open_settings
+                                    else Res.string.library_local_grant_access
                                 )
                             )
                         }

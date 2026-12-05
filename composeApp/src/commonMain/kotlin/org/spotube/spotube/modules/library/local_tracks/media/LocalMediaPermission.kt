@@ -21,7 +21,15 @@ import androidx.compose.runtime.Composable
 
 data class LocalMediaPermissionState(
     val isGranted: Boolean,
-    val requestPermission: () -> Unit)
+    val requestPermission: () -> Unit,
+    /**
+     * The user refused the request and Android will not show it again, so
+     * [requestPermission] would do nothing visible from here on: the only way back is the
+     * app's settings page.
+     */
+    val isPermanentlyDenied: Boolean = false,
+    /** Opens this app's entry in system settings, where the permission can be granted. */
+    val openAppSettings: () -> Unit = {})
 
 @Composable
 expect fun rememberLocalMediaPermissionState(): LocalMediaPermissionState
