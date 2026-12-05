@@ -32,6 +32,7 @@ import coil3.compose.AsyncImage
 import org.spotube.spotube.core.ui.component.LocalAnimatedVisibilityScope
 import org.spotube.spotube.core.ui.component.LocalSharedTransitionScope
 import org.spotube.spotube.core.ui.component.sharedElementOrNone
+import org.spotube.spotube.core.ui.misc.LocalSkeletonLoading
 import org.spotube.spotube.core.ui.misc.TextWithShimmer
 import org.spotube.spotube.core.ui.misc.shimmerApply
 import org.spotube.spotube.core.ui.theming.AppTheme
@@ -171,6 +172,10 @@ internal fun MediaArtwork(
 ) {
     val look = AppComponents.slot(ContentSlots.MediaArtwork)[AppState.Default]
     val shape = shape ?: look.shape
+    // Inside a skeleton the slot is a shimmering block: loading a picture into it (the
+    // placeholder URLs the loading states pass, or a cached cover) only puts something
+    // half-drawn on top of the shimmer.
+    val skeleton = LocalSkeletonLoading.current
     Box(
         modifier.millenniumSurface(
             background = look.background,
@@ -180,7 +185,9 @@ internal fun MediaArtwork(
         ).clip(shape).shimmerApply(),
         contentAlignment = Alignment.Center
     ) {
-        if (artwork != null) artwork()
+        if (skeleton) {
+            // Nothing: the surface's own shimmer is the placeholder.
+        } else if (artwork != null) artwork()
         else if (model != null) AsyncImage(
             model,
             title,
