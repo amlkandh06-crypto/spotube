@@ -65,6 +65,7 @@ import org.spotube.spotube.core.ui.theming.engine.PrecompiledTheme
 import org.spotube.spotube.core.ui.theming.engine.ThemeIcon
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.spotube.spotube.core.ui.theming.engine.LoadedTheme
+import org.spotube.spotube.core.ui.AppSystemBars
 import org.spotube.spotube.core.ui.theming.engine.LocalThemeEngine
 import org.spotube.spotube.core.ui.theming.engine.ThemeAssets
 import org.spotube.spotube.core.ui.theming.engine.ThemeEngineHandle
@@ -284,6 +285,10 @@ fun SpotubeTheme(
         Theme.SYSTEM -> isSystemDarkTheme()
     }
     val palette = precompiled.palette
+
+    // The window is edge-to-edge, so the system bar icons must follow the appearance the app
+    // actually renders, not the system's own night mode.
+    AppSystemBars(isDarkTheme)
 
     val needsEnv = precompiled.needsLiveContext || precompiled.usesItemContext
     // Window width is only read when a theme actually depends on it, so resizing doesn't touch the theme otherwise.
