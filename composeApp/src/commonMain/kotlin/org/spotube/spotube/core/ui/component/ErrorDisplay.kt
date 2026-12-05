@@ -204,9 +204,10 @@ fun ErrorDisplay(
 }
 
 @Composable
-private fun ErrorLogDialog(
+internal fun ErrorLogDialog(
     errorMessage: String,
-    onDismiss: () -> Unit) {
+    onDismiss: () -> Unit,
+    title: String = stringResource(Res.string.error_full_log_title)) {
     val clipboardManager = LocalClipboardManager.current
 
     var shown by remember { mutableStateOf(false) }
@@ -218,7 +219,7 @@ private fun ErrorLogDialog(
     ) {
         MillenniumDialogHeader {
             MillenniumDialogTitle(
-                text = stringResource(Res.string.error_full_log_title),
+                text = title,
                 textStyle = AppTheme.typography.titleMedium)
             MillenniumIconButton(
                 onClick = {

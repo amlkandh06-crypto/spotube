@@ -274,6 +274,10 @@
     <string name="settings_section_caching">Caching</string>
     <string name="settings_section_desktop">Desktop</string>
     <string name="settings_section_updates">Updates</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_crash_log_title">Last crash log</string>
+    <string name="settings_crash_log_subtitle">Tap to read it, then copy it</string>
+    <string name="settings_crash_log_empty">No crashes recorded</string>
     <string name="settings_section_about">About</string>
 
     <string name="common_close">Close</string>

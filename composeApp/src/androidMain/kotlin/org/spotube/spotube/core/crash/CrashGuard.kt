@@ -116,6 +116,21 @@ object CrashGuard {
     @Volatile
     private var appContext: Context? = null
 
+    /** The stored crash log, newest last, or null when nothing has been recorded. */
+    fun readLog(): String? {
+        val app = appContext ?: return null
+        val file = File(File(app.filesDir, LOG_DIR), LOG_FILE)
+        if (!file.exists()) return null
+        return runCatching { file.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
+    /** Drops the stored log. Returns true when there was something to remove. */
+    fun clearLog(): Boolean {
+        val app = appContext ?: return false
+        val file = File(File(app.filesDir, LOG_DIR), LOG_FILE)
+        return runCatching { file.exists() && file.delete() }.getOrDefault(false)
+    }
+
     private fun record(
         app: Context,
         thread: Thread,

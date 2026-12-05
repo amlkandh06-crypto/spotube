@@ -125,6 +125,10 @@
     <string name="settings_section_caching">التخزين المؤقت</string>
     <string name="settings_section_desktop">سطح المكتب</string>
     <string name="settings_section_updates">التحديثات</string>
+    <string name="settings_section_diagnostics">التشخيص</string>
+    <string name="settings_crash_log_title">سجل آخر انهيار</string>
+    <string name="settings_crash_log_subtitle">اضغط لقراءته ثم نسخه</string>
+    <string name="settings_crash_log_empty">لا توجد انهيارات مسجلة</string>
     <string name="settings_section_about">حول</string>
 
     <string name="common_close">إغلاق</string>
