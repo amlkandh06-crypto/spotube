@@ -203,14 +203,6 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
     val blacklistedTrackIdSet = remember(blacklistedTracks) { blacklistedTracks.map { it.id }.toSet() }
     val blacklistedArtistIdSet = remember(blacklistedArtists) { blacklistedArtists.map { it.id }.toSet() }
 
-    val queueEntries by audioPlayerQueue.queueFlow.collectAsStateWithLifecycle(emptyList())
-    val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle(null)
-    val queuedTrackIds = remember(queueEntries) {
-        queueEntries.mapNotNull { (it as? QueueEntry.StreamingTrack)?.track?.id }.toSet()
-    }
-    val playingTrackId = remember(currentQueueEntry) {
-        (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
-    }
 
     val isExpanded =
         currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Expanded && getPlatform().isDesktop()
@@ -296,26 +288,20 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
         }
     }
 
-    fun getTrackOptionsState(track: MetadataTrack): TrackOptionsState {
+    val queue by audioPlayerQueue.queueFlow.collectAsStateWithLifecycle(emptyList())
+    val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
+    // Both of these used to be rebuilt inside the question asked once per row.
+    val queuedTrackIds = remember(queue) {
+        queue.mapNotNull { (it as? QueueEntry.StreamingTrack)?.track?.id }.toSet()
+    }
+    val playingTrackId = remember(currentQueueEntry) {
+        (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
+    }
+
+    fun getTrackOptionsStateReactive(track: MetadataTrack): TrackOptionsState {
         return TrackOptionsState(
             isInQueue = queuedTrackIds.contains(track.id),
             isCurrentlyPlaying = track.id == playingTrackId,
-            isFavorite = savedTrackIds.contains(track.id),
-            isBlacklisted = isTrackBlacklisted(track)
-        )
-    }
-
-    val queue by audioPlayerQueue.queueFlow.collectAsStateWithLifecycle(emptyList())
-    val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
-
-    fun getTrackOptionsStateReactive(track: MetadataTrack): TrackOptionsState {
-        val currentTrackId = (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
-        val queueTrackIds = queue.mapNotNull { entry ->
-            (entry as? QueueEntry.StreamingTrack)?.track?.id
-        }.toSet()
-        return TrackOptionsState(
-            isInQueue = queueTrackIds.contains(track.id),
-            isCurrentlyPlaying = track.id == currentTrackId,
             isFavorite = savedTrackIds.contains(track.id),
             isBlacklisted = isTrackBlacklisted(track)
         )

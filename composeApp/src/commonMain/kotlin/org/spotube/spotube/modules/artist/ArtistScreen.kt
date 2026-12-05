@@ -345,7 +345,7 @@ private fun ArtistNoDataContent() {
             modifier = Modifier.padding(horizontal = 32.dp)
         ) {
             AppIcon(
-                imageVector = User,
+                imageVector = Iconsax.User,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
                 tint = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.5f)
