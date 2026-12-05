@@ -1147,6 +1147,7 @@
     <string name="artist_related_artists">Related Artists</string>
     <string name="artist_featured_playlists">Featured Playlists</string>
     <string name="artist_error_load_failed">Failed to load artist overview</string>
+    <string name="artist_no_data">This plugin has no data for this artist</string>
     <string name="artist_followers_unavailable">Followers unavailable</string>
     <string name="artist_followers_thousands">%1$sK followers</string>
     <string name="artist_followers_millions">%1$sM followers</string>

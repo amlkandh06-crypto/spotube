@@ -146,6 +146,10 @@ fun ArtistScreen(
                     )
                 }
 
+                is ArtistScreenState.NoArtistData -> {
+                    ArtistNoDataContent()
+                }
+
                 is ArtistScreenState.Loaded -> {
                     val bottomInset = org.spotube.spotube.modules.shell.LocalAppShellBottomInset.current
                     LazyColumn(
@@ -324,6 +328,34 @@ private fun ArtistLoadingContent() {
                     }
                 }
             }
+        }
+    }
+}
+
+/** The plugin has nothing for this artist. Says so, and offers no retry that cannot work. */
+@Composable
+private fun ArtistNoDataContent() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(horizontal = 32.dp)
+        ) {
+            AppIcon(
+                imageVector = User,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.5f)
+            )
+            Text(
+                text = stringResource(Res.string.artist_no_data),
+                color = AppTheme.colors.onSurfaceVariant,
+                style = AppTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

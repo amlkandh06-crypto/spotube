@@ -705,6 +705,7 @@
     <string name="artist_related_artists">فنانون مشابهون</string>
     <string name="artist_featured_playlists">قوائم تشغيل مميزة</string>
     <string name="artist_error_load_failed">تعذّر تحميل نظرة عامة على الفنان</string>
+    <string name="artist_no_data">لا توجد بيانات عن هذا الفنان في هذا الملحق</string>
     <string name="artist_followers_unavailable">عدد المتابعين غير متاح</string>
     <string name="artist_followers_thousands">%1$s ألف متابع</string>
     <string name="artist_followers_millions">%1$s مليون متابع</string>

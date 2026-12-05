@@ -67,6 +67,13 @@ sealed interface ArtistScreenState {
         val isSaving: Boolean = false) : ArtistScreenState
 
     data class Error(val message: String) : ArtistScreenState
+
+    /**
+     * The plugin answered, and its answer had no artist in it. Nothing to retry: the same call will
+     * come back the same way until the plugin changes. Distinct from [Error], which keeps its retry
+     * for the failures that can be transient.
+     */
+    data object NoArtistData : ArtistScreenState
 }
 
 @OptIn(ExperimentalStdlibApi::class)
@@ -403,7 +410,7 @@ class ArtistViewModel(
                         featuredPlaylists = overview.featuredPlaylists.items,
                         featuredPlaylistsNextPagination = overview.featuredPlaylists.nextPagination)
                 } else {
-                    _state.value = ArtistScreenState.Error(getString(Res.string.artist_error_load_failed))
+                    _state.value = ArtistScreenState.NoArtistData
                 }
             }.onFailure { e ->
                 logger.e(e) { "Failed to load artist overview" }
