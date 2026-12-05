@@ -25,7 +25,6 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -335,28 +334,6 @@ fun AppExpandedPlayer(
     }
 
     Box(modifier = modifier.fillMaxSize().appBackground()) {
-        // The screen's own backdrop: the current cover, dimmed, under a scrim that fades into the
-        // page colour. The player reads as the album rather than as a list with a picture on top.
-        if (coverModel != null) {
-            AsyncImage(
-                model = coverModel,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                alpha = 0.30f
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0f to AppTheme.colors.background.copy(alpha = 0.35f),
-                            0.45f to AppTheme.colors.background.copy(alpha = 0.86f),
-                            1f to AppTheme.colors.background
-                        )
-                    )
-            )
-        }
         MillenniumModalBottomSheet(
             state = moreOptionsSheetState,
             modifier = Modifier.statusBarsPadding(),

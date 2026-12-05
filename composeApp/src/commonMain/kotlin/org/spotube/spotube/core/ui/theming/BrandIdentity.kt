@@ -138,7 +138,6 @@ internal fun brandBottomNavigationBarTheme(): MillenniumBottomNavigationBarTheme
         minimumHeight = 62.dp,
         shadowElevation = 0.dp,
         borderWidth = 1.dp,
-        margin = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
     )
     val item = base.item.default.copy(
         shape = RoundedCornerShape(20.dp),
