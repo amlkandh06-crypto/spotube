@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.library
 
+import org.spotube.spotube.core.ui.theming.AppTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import org.spotube.spotube.core.ui.motion.AppMotion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -201,15 +204,49 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
 
 @Composable
 private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(LibraryTab.entries) { tab ->
-            MillenniumButton(
-                onClick = { onTabSelected(tab) },
-                style = if (state.currentTab == tab) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
-            ) { Text(stringResource(tab.titleResource)) }
+    // The desktop sidebar splits the library into "what you have saved" and "what is on the device",
+    // and the phone had all five tabs in one undifferentiated row. Same grouping here, stacked
+    // instead of listed in a column, because a phone has no sidebar to put it in.
+    val groups = remember {
+        listOf(
+            Res.string.library_toolbar_compact_title to listOf(
+                LibraryTab.Playlists, LibraryTab.Albums, LibraryTab.Artists
+            ),
+            Res.string.nav_group_on_device to listOf(
+                LibraryTab.LocalTracks, LibraryTab.Downloads
+            )
+        )
+    }
+    Column(Modifier.fillMaxWidth()) {
+        groups.forEach { (title, tabs) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(title).uppercase(),
+                    style = AppTheme.typography.labelSmall,
+                    color = AppTheme.colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(84.dp)
+                )
+                LazyRow(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(tabs) { tab ->
+                        MillenniumButton(
+                            onClick = { onTabSelected(tab) },
+                            style = if (state.currentTab == tab) MillenniumButtonStyle.Primary
+                            else MillenniumButtonStyle.Secondary
+                        ) { Text(stringResource(tab.titleResource)) }
+                    }
+                }
+            }
         }
     }
 }
