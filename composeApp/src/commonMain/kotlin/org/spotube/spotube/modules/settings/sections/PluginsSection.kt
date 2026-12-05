@@ -48,8 +48,7 @@ internal fun LazyListScope.pluginsSection(
                 icon = {
                     SettingsItemIcon(
                         Iconsax.IconsaxBoxAdd,
-                        stringResource(Res.string.settings_section_plugins),
-                        Color(0xFFFF9800)
+                        stringResource(Res.string.settings_section_plugins)
                     )
                 },
                 trailingContent = {
