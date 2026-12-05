@@ -95,9 +95,22 @@ class CacheManager(
 
     fun writeCacheIndex(index: CacheIndex) {
         val indexPath = getCacheIndexPath()
-        fileSystem.createDirectories(indexPath.parent ?: resolveCacheDir())
-        fileSystem.sink(indexPath).buffer().use { sink ->
-            sink.writeUtf8(json.encodeToString(index))
+        val parent = indexPath.parent ?: resolveCacheDir()
+        fileSystem.createDirectories(parent)
+        val encoded = json.encodeToString(index)
+        // Written beside the real file and moved into place. A process killed while the index was
+        // being written used to leave a truncated JSON document, which reads back as "no cached
+        // tracks": the audio files stay on disk but nothing tracks them any more, so evictIfNeeded
+        // can never free them and the cache grows past its size limit for good.
+        val tempPath = parent / "${indexPath.name}.tmp"
+        val staged = runCatching {
+            fileSystem.sink(tempPath).buffer().use { sink -> sink.writeUtf8(encoded) }
+            fileSystem.atomicMove(tempPath, indexPath)
+        }.isSuccess
+        if (!staged) {
+            // Some FUSE/SAF-backed folders refuse an atomic rename; keep the plain write then.
+            fileSystem.sink(indexPath).buffer().use { sink -> sink.writeUtf8(encoded) }
+            runCatching { fileSystem.delete(tempPath, mustExist = false) }
         }
     }
 
