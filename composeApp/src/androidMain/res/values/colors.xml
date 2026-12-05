@@ -18,4 +18,7 @@
 
 <resources>
     <color name="ic_launcher_background">#000000</color>
+    <!-- The window colour before Compose draws: matches the light app background. -->
+    <color name="window_background">#FFFFFFFF</color>
+    <color name="splash_background">#FFFFFFFF</color>
 </resources>
