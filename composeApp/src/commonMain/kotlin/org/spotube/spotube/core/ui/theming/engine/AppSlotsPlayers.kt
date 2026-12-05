@@ -195,7 +195,7 @@ object PlayersSlots {
 
     val ExpandedPlayerArtwork = AppSlot(
         component = "expandedPlayer", variant = "artwork",
-        defaults = { b, _ -> ExpandedPlayerArtworkProps(0.88f, RoundedCornerShape(30.dp), b.colors.raised, PaddingValues(top = 12.dp, bottom = 28.dp)) },
+        defaults = { b, _ -> ExpandedPlayerArtworkProps(1f, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp), b.colors.raised, PaddingValues(top = 4.dp, bottom = 24.dp)) },
         apply = { p, r ->
             p.copy(
                 widthFraction = r.float("widthFraction", p.widthFraction).coerceIn(0.2f, 1f),
@@ -209,7 +209,7 @@ object PlayersSlots {
     val ExpandedPlayerInfo = AppSlot(
         component = "expandedPlayer", variant = "info",
         defaults = { b, _ ->
-            ExpandedPlayerInfoProps(PaddingValues(horizontal = 2.dp), b.typography.headlineSmall, b.typography.bodyLarge.copy(color = b.colors.muted))
+            ExpandedPlayerInfoProps(PaddingValues(horizontal = 2.dp), b.typography.headlineMedium, b.typography.bodyLarge.copy(color = b.colors.muted))
         },
         apply = { p, r ->
             p.copy(
