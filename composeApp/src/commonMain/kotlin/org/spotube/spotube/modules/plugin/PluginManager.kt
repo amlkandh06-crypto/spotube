@@ -32,6 +32,7 @@ import org.spotube.spotube.core.zipline.permissions.PublicSuffixListRepository
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -368,6 +369,21 @@ class PluginManager(
         scope.coroutineContext.minusKey(Job) + Dispatchers.IO
     ) {
         block()
+    }
+
+    /**
+     * Like [withScope], but a plugin that throws gives the caller `null` instead of an exception its
+     * coroutine cannot survive. A third-party plugin can fail its own metadata call (a provider
+     * change, an empty body, a parser surprise); that has to degrade to an empty screen with the
+     * reason in the log, not take the app down. Cancellation is never swallowed.
+     */
+    suspend fun <T> withScopeCatching(block: suspend CoroutineScope.() -> T): T? = try {
+        withScope(block)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        logger.e(e) { "A plugin call failed; the caller gets an empty result" }
+        null
     }
 
     private suspend fun updatePluginsState(newState: PluginManagerStates.Data) {

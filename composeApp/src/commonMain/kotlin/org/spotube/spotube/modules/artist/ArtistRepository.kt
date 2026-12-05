@@ -74,8 +74,8 @@ class ArtistRepository(
     }
 
     suspend fun artistOverview(artistId: String) = plugin?.let { plugin ->
-        overviewCache.get(artistId) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            overviewCache.get(artistId) {
                 plugin.use {
                     metadataArtistAPI.artistOverview(artistId)
                 }
@@ -84,8 +84,8 @@ class ArtistRepository(
     }
 
     suspend fun topTracks(artistId: String) = plugin?.let { plugin ->
-        topTracksCache.get(artistId) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            topTracksCache.get(artistId) {
                 plugin.use {
                     metadataArtistAPI.getArtistTop10Tracks(artistId)
                 }
@@ -97,10 +97,10 @@ class ArtistRepository(
         artistId: String,
         paginationStrategy: PaginationStrategy? = null
     ) = plugin?.let { plugin ->
-        albumsCache.get(
-            artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
-        ) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            albumsCache.get(
+                artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
+            ) {
                 plugin.use {
                     metadataArtistAPI.getArtistAlbums(artistId, paginationStrategy)
                 }
@@ -112,10 +112,10 @@ class ArtistRepository(
         artistId: String,
         paginationStrategy: PaginationStrategy? = null
     ) = plugin?.let { plugin ->
-        relatedArtistsCache.get(
-            artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
-        ) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            relatedArtistsCache.get(
+                artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
+            ) {
                 plugin.use {
                     metadataArtistAPI.relatedArtists(artistId, paginationStrategy)
                 }
@@ -127,10 +127,10 @@ class ArtistRepository(
         artistId: String,
         paginationStrategy: PaginationStrategy? = null
     ) = plugin?.let { plugin ->
-        featuredPlaylistsCache.get(
-            artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
-        ) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            featuredPlaylistsCache.get(
+                artistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
+            ) {
                 plugin.use {
                     metadataArtistAPI.featuredPlaylists(artistId, paginationStrategy)
                 }
