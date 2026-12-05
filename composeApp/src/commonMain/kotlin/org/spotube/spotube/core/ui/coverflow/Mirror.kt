@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -89,10 +88,7 @@ internal fun Mirror(
                             this.size.height / 2),
                         brush = Brush.verticalGradient(colors),
                         blendMode = BlendMode.DstIn)
-                }
-                .blur(
-                    radiusX = 1.dp,
-                    radiusY = 3.dp)) {
+                }) {
             content()
         }
     }
