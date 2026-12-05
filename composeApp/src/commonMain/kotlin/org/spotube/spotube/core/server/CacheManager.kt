@@ -269,8 +269,19 @@ internal fun parseRange(rangeHeader: String, fileSize: Long): Pair<Long, Long>? 
     val startStr = match.groupValues[1]
     val endStr = match.groupValues[2]
     if (startStr.isEmpty() && endStr.isEmpty()) return null
+    if (fileSize <= 0L) return null
 
-    val start = startStr.toLongOrNull() ?: 0L
+    // `bytes=-500` asks for the *last* 500 bytes (a suffix range), not for bytes 0-500. Players
+    // use it to read a container's trailing index, so answering with the head of the file made
+    // them reject the cached copy and fall back to streaming.
+    if (startStr.isEmpty()) {
+        val suffixLength = endStr.toLongOrNull() ?: return null
+        if (suffixLength <= 0L) return null
+        val length = suffixLength.coerceAtMost(fileSize)
+        return (fileSize - length) to (fileSize - 1)
+    }
+
+    val start = startStr.toLongOrNull() ?: return null
     val end = if (endStr.isNotEmpty()) endStr.toLongOrNull() ?: (fileSize - 1) else (fileSize - 1)
 
     if (start >= fileSize || start > end) return null
