@@ -18,6 +18,8 @@
 package org.spotube.spotube.modules.home
 
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.Row
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
@@ -405,22 +407,41 @@ private fun HomeSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(header.spacing)
     ) {
+        // Header order reads top to bottom: what the shelf is about, its name in display type, how
+        // many things are in it, then the rule and the cards. The count is there because a shelf of
+        // four and a shelf of forty look the same until you scroll.
+        if (!subtitle.isNullOrEmpty()) Text(
+            text = subtitle.uppercase(),
+            style = header.subtitleStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = header.horizontalPadding)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = header.horizontalPadding),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Text(
+                text = title,
+                style = AppTheme.typography.headlineLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = items.size.toString(),
+                style = AppTheme.typography.labelMedium,
+                color = AppTheme.colors.onSurfaceVariant
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = header.horizontalPadding)
                 .height(1.dp)
                 .background(AppTheme.colors.outlineVariant.copy(alpha = 0.45f))
-        )
-        if (!subtitle.isNullOrEmpty()) Text(
-            text = subtitle,
-            style = header.subtitleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding)
-        )
-        Text(
-            text = title,
-            style = header.titleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding).offset(y = header.titleOffset)
         )
 
         LazyRow(
