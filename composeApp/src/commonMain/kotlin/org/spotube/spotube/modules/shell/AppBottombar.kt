@@ -21,6 +21,7 @@ import com.composeunstyled.LocalTextStyle
 import com.composeunstyled.Text
 import org.spotube.millennium.composables.MillenniumBottomNavigationBar
 import org.spotube.millennium.composables.MillenniumBottomNavigationItem
+import org.spotube.spotube.core.ui.haptics.rememberAppHaptics
 import org.spotube.spotube.core.ui.theming.AppIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ fun AppBottombar(
     modifier: Modifier = Modifier,
     libraryBadge: @Composable () -> Unit = { DownloadBadgeIndicator() }
 ) {
+    val haptics = rememberAppHaptics()
     MillenniumBottomNavigationBar(modifier = modifier) {
         bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>()
             .forEach { tab ->
@@ -46,7 +48,11 @@ fun AppBottombar(
                 val title = stringResource(tab.title)
                 MillenniumBottomNavigationItem(
                     selected = selected,
-                    onClick = { navigator.navigate(tab.route) },
+                    onClick = {
+                        // Only a change of tab is a discrete event worth feeling.
+                        if (!selected) haptics.tick()
+                        navigator.navigate(tab.route)
+                    },
                     contentDescription = title,
                     icon = {
                         AppIcon(

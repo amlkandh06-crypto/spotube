@@ -20,6 +20,7 @@ package org.spotube.spotube.modules.shell
 
 import org.koin.compose.koinInject
 import org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay
+import org.spotube.spotube.core.ui.haptics.rememberAppHaptics
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
@@ -62,8 +63,13 @@ fun PlayerHeartButton(
         isInSavedIds
     }
 
+    val haptics = rememberAppHaptics()
+
     MillenniumIconButton(
-        onClick = { currentTrackId?.let { savedTracksViewModel.toggleSavedTrack(it, isLiked) } },
+        onClick = {
+            haptics.tick()
+            currentTrackId?.let { savedTracksViewModel.toggleSavedTrack(it, isLiked) }
+        },
         enabled = isSavedTrackState is SavedState.Success,
         loading = currentTrackId != null && currentTrackId in pendingSavedTrackIds,
         style = MillenniumIconButtonStyle.Secondary) {

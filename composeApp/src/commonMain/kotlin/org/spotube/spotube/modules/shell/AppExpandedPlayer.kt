@@ -19,6 +19,7 @@ package org.spotube.spotube.modules.shell
 
 
 import org.spotube.spotube.core.ui.theming.appBackground
+import org.spotube.spotube.core.ui.haptics.rememberAppHaptics
 import org.spotube.spotube.core.ui.theming.AppIcon
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -207,6 +208,7 @@ fun AppExpandedPlayer(
         .map { it == JamRole.Guest }
         .collectAsStateWithLifecycle(initialValue = false)
     val scope = rememberCoroutineScope()
+    val haptics = rememberAppHaptics()
     val downloadsViewModel: DownloadsViewModel = koinViewModel()
     val navigationCommands: NavigationCommands = koinInject()
     // What the player shows: during a crossfade's first half, still the outgoing track.
@@ -259,6 +261,7 @@ fun AppExpandedPlayer(
     }
 
     fun onPlayPause() {
+        haptics.tick()
         scope.launch {
             if (playerUiState.isPlaying) {
                 audioPlayer.pause()
@@ -270,11 +273,13 @@ fun AppExpandedPlayer(
 
     fun onSkipPrevious() {
         if (isJamGuest) return
+        haptics.tick()
         scope.launch { audioPlayer.skipToPrevious() }
     }
 
     fun onSkipNext() {
         if (isJamGuest) return
+        haptics.tick()
         scope.launch { audioPlayer.skipToNext() }
     }
 

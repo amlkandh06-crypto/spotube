@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.shell
 
 
+import org.spotube.spotube.core.ui.haptics.rememberAppHaptics
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
@@ -101,10 +102,12 @@ fun AppFloatingPlayer(
 ) {
     val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
     val scope = rememberCoroutineScope()
+    val haptics = rememberAppHaptics()
     val albumArtModifier =
         rememberSharedAlbumArtModifier(sharedTransitionScope, animatedVisibilityScope)
 
     fun onPlayPause() {
+        haptics.tick()
         scope.launch {
             if (playerUiState.isPlaying) {
                 audioPlayer.pause()
