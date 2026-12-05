@@ -109,7 +109,7 @@ class MediaLibraryUiTest {
         assertEquals(DownloadRowAction.Cancel, state.items[1].action)
         assertEquals(DownloadRowAction.Retry, state.items[2].action)
         assertEquals("Connection lost", state.items[2].error)
-        assertEquals(DownloadRowAction.Remove, state.items[3].action)
+        assertEquals(DownloadRowAction.RemoveOrDelete, state.items[3].action)
         assertEquals(
             0f,
             downloadsUiState(listOf(downloadItems[0].copy(progress = Float.NaN))).items.single().progress
@@ -163,7 +163,7 @@ class MediaLibraryUiTest {
                         subtitle = { DownloadsToolbarSummary(state) },
                         actions = { DownloadsToolbarActions(state) { cleared++ } }
                     )
-                    DownloadsContent(state, {}, {}, {}, {}, Modifier.weight(1f), showHeader = false)
+                    DownloadsContent(state, {}, {}, {}, {}, {}, Modifier.weight(1f), showHeader = false)
                 }
             }
         }.use { scene ->
@@ -232,11 +232,13 @@ class MediaLibraryUiTest {
                             {},
                             {},
                             {},
+                            {},
                             Modifier.weight(1f).padding(horizontal = 12.dp),
                             showHeader = false
                         )
                     } else DownloadsContent(
                         state,
+                        {},
                         {},
                         {},
                         {},
