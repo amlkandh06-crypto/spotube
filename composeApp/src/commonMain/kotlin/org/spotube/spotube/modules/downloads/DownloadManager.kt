@@ -134,6 +134,14 @@ class DownloadManager(
          * the list, so the rate is capped at ~10 updates a second instead of one per chunk.
          */
         private const val PROGRESS_EMIT_INTERVAL_MS = 100L
+
+        /**
+         * Files below this size are pulled over one connection. A track is a few MB, where four
+         * ranged requests add three round trips, four temp files and a full concat pass for no
+         * throughput gain, while the queue can still hold MAX_CONCURRENT_DOWNLOADS x SEGMENT_COUNT
+         * connections open against one host.
+         */
+        private const val MULTI_SEGMENT_MIN_BYTES = 4L * 1024 * 1024
     }
 
     @OptIn(ExperimentalAtomicApi::class)
@@ -366,11 +374,15 @@ class DownloadManager(
 
             val (totalSize, supportsRanges) = probeUrl(item.id, url)
 
-            if (totalSize > 0 && supportsRanges) {
+            if (totalSize >= MULTI_SEGMENT_MIN_BYTES && supportsRanges) {
                 logger.i { "[Download ${item.id}] multi-segment download ($SEGMENT_COUNT segments, $totalSize bytes) -> $targetFolder/$filename" }
                 executeMultiSegmentDownload(url, stagedPath, item, tempDir, totalSize)
             } else {
-                logger.i { "[Download ${item.id}] single-connection download (size=$totalSize ranges=$supportsRanges) -> $targetFolder/$filename" }
+                logger.i {
+                    "[Download ${item.id}] single-connection download " +
+                        "(size=$totalSize ranges=$supportsRanges segmented=${totalSize >= MULTI_SEGMENT_MIN_BYTES}) " +
+                        "-> $targetFolder/$filename"
+                }
                 executeSingleConnectionDownload(url, stagedPath, item)
             }
 
