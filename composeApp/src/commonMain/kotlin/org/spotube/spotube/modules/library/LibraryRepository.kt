@@ -90,10 +90,10 @@ class LibraryRepository(
 
     suspend fun savedPlaylists(paginationStrategy: PaginationStrategy? = null) =
         authPlugin?.let { plugin ->
-            playlistCache.get(
-                key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
-            ) {
-                pluginManager.withScope {
+            pluginManager.withScopeCatching {
+                playlistCache.get(
+                    key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
+                ) {
                     plugin.use {
                         val result = metadataPlaylistAPI.savedPlaylists(paginationStrategy)
                         savedPlaylistIds.value += result.items.map { it.id }.toSet()
@@ -105,10 +105,10 @@ class LibraryRepository(
 
     suspend fun savedAlbums(paginationStrategy: PaginationStrategy? = null) =
         authPlugin?.let { plugin ->
-            albumCache.get(
-                key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
-            ) {
-                pluginManager.withScope {
+            pluginManager.withScopeCatching {
+                albumCache.get(
+                    key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
+                ) {
                     plugin.use {
                         val result = metadataAlbumAPI.savedAlbums(paginationStrategy)
                         savedAlbumIds.value += result.items.map { it.id }.toSet()
@@ -120,10 +120,10 @@ class LibraryRepository(
 
     suspend fun savedArtists(paginationStrategy: PaginationStrategy? = null) =
         authPlugin?.let { plugin ->
-            artistCache.get(
-                key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
-            ) {
-                pluginManager.withScope {
+            pluginManager.withScopeCatching {
+                artistCache.get(
+                    key = paginationStrategy ?: PaginationStrategy.Offset(0, 20)
+                ) {
                     plugin.use {
                         val result = metadataArtistAPI.savedArtists(paginationStrategy)
                         savedArtistIds.value += result.items.map { it.id }.toSet()
@@ -141,11 +141,11 @@ class LibraryRepository(
         }
 
         val unknownStates = authPlugin?.let { plugin ->
-            val savedStates = pluginManager.withScope {
+            val savedStates = pluginManager.withScopeCatching {
                 plugin.use {
                     metadataPlaylistAPI.isSavedPlaylists(unknownIds)
                 }
-            }
+            } ?: unknownIds.map { false }
             val savedIds = unknownIds.filterIndexed { index, id ->
                 savedStates.getOrNull(index) == true
             }.toSet()
@@ -161,7 +161,7 @@ class LibraryRepository(
 
     suspend fun savePlaylists(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataPlaylistAPI.savePlaylists(ids)
                 }
@@ -173,7 +173,7 @@ class LibraryRepository(
 
     suspend fun removeSavedPlaylists(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataPlaylistAPI.removeSavedPlaylists(ids)
                 }
@@ -191,11 +191,11 @@ class LibraryRepository(
         }
 
         val unknownStates = authPlugin?.let { plugin ->
-            val savedStates = pluginManager.withScope {
+            val savedStates = pluginManager.withScopeCatching {
                 plugin.use {
                     metadataAlbumAPI.isSavedAlbums(unknownIds)
                 }
-            }
+            } ?: unknownIds.map { false }
             val savedIds = unknownIds.filterIndexed { index, id ->
                 savedStates.getOrNull(index) == true
             }.toSet()
@@ -211,7 +211,7 @@ class LibraryRepository(
 
     suspend fun saveAlbums(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataAlbumAPI.saveAlbums(ids)
                 }
@@ -223,7 +223,7 @@ class LibraryRepository(
 
     suspend fun removeSavedAlbums(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataAlbumAPI.removeSavedAlbums(ids)
                 }
@@ -241,11 +241,11 @@ class LibraryRepository(
         }
 
         val unknownStates = authPlugin?.let { plugin ->
-            val savedStates = pluginManager.withScope {
+            val savedStates = pluginManager.withScopeCatching {
                 plugin.use {
                     metadataArtistAPI.isSavedArtists(unknownIds)
                 }
-            }
+            } ?: unknownIds.map { false }
             val savedIds = unknownIds.filterIndexed { index, id ->
                 savedStates.getOrNull(index) == true
             }.toSet()
@@ -261,7 +261,7 @@ class LibraryRepository(
 
     suspend fun saveArtists(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataArtistAPI.saveArtists(ids)
                 }
@@ -273,7 +273,7 @@ class LibraryRepository(
 
     suspend fun removeSavedArtists(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataArtistAPI.removeSavedArtists(ids)
                 }
@@ -285,7 +285,7 @@ class LibraryRepository(
 
     suspend fun currentUser(): MetadataUser? {
         return authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataUserAPI.getUser("")
                 }
@@ -301,7 +301,7 @@ class LibraryRepository(
         imageBase64: String,
         trackIds: List<String>): MetadataPlaylist? {
         return authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     val result = metadataPlaylistAPI.createPlaylist(
                         name = name,
@@ -327,7 +327,7 @@ class LibraryRepository(
         imageBase64: String?,
         trackIds: List<String>?): MetadataPlaylist? {
         return authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     val result = metadataPlaylistAPI.updatePlaylist(
                         id = id,
@@ -346,7 +346,7 @@ class LibraryRepository(
 
     suspend fun addTracksToPlaylist(playlistId: String, trackIds: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataPlaylistAPI.addTracksToPlaylist(playlistId, trackIds)
                 }

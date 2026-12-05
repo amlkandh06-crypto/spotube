@@ -73,8 +73,8 @@ class HomeScreenRepository(
     }
 
     suspend fun featuredItems() = plugin?.let { plugin ->
-        featuredItemCache.get("featured_items") {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            featuredItemCache.get("featured_items") {
                 plugin.use {
                     metadataBrowseAPI.featured()
                 }
@@ -83,8 +83,8 @@ class HomeScreenRepository(
     }
 
     suspend fun genres() = plugin?.let { plugin ->
-        genresCache.get("genres") {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            genresCache.get("genres") {
                 plugin.use {
                     metadataBrowseAPI.genres()
                 }
@@ -94,10 +94,10 @@ class HomeScreenRepository(
 
     suspend fun list(genreId: String, paginationStrategy: PaginationStrategy? = null) =
         plugin?.let { plugin ->
-            browseItemCache.get(
-                key = genreId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
-            ) {
-                pluginManager.withScope {
+            pluginManager.withScopeCatching {
+                browseItemCache.get(
+                    key = genreId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))
+                ) {
                     plugin.use {
                         metadataBrowseAPI.list(genreId, paginationStrategy)
                     }
@@ -110,13 +110,13 @@ class HomeScreenRepository(
         parentId: String,
         paginationStrategy: PaginationStrategy? = null
     ) = plugin?.let { plugin ->
-        sublistItemCache.get(
-            "$genreId/$parentId" to (paginationStrategy ?: PaginationStrategy.Offset(
-                0,
-                20
-            ))
-        ) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            sublistItemCache.get(
+                "$genreId/$parentId" to (paginationStrategy ?: PaginationStrategy.Offset(
+                    0,
+                    20
+                ))
+            ) {
                 plugin.use {
                     metadataBrowseAPI.sublist(genreId, parentId, paginationStrategy)
                 }

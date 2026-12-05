@@ -67,8 +67,8 @@ class PlaylistRepository(
     }
 
     suspend fun getPlaylistInfo(playlistId: String) = plugin?.let { plugin ->
-        playlistInfoCache.get(playlistId) {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            playlistInfoCache.get(playlistId) {
                 plugin.use {
                     val playlist = metadataPlaylistAPI.getPlaylist(playlistId)
                     val isSaved = libraryRepository.isSavedPlaylists(listOf(playlistId)).firstOrNull() ?: false
@@ -80,8 +80,8 @@ class PlaylistRepository(
 
     suspend fun getPlaylistTracks(playlistId: String, paginationStrategy: PaginationStrategy? = null) =
         plugin?.let { plugin ->
-            playlistTracksCache.get(playlistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))) {
-                pluginManager.withScope {
+            pluginManager.withScopeCatching {
+                playlistTracksCache.get(playlistId to (paginationStrategy ?: PaginationStrategy.Offset(0, 20))) {
                     plugin.use {
                         metadataPlaylistAPI.getPlaylistTracks(
                             id = playlistId,

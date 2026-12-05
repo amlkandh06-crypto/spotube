@@ -70,24 +70,26 @@ class SearchRepository(
         userSearchCache.invalidateAll()
     }
 
+    private fun <T> emptyPage() = PaginationResult<T>(emptyList(), 0, null)
+
     suspend fun loadSupportedSearchTypes(): List<MetadataSupportedSearchType> {
-        return supportedTypesCache.get(Unit) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            supportedTypesCache.get(Unit) {
                 plugin.use { metadataSearchAPI.supportedSearchTypes }
             }
-        }
+        } ?: emptyList()
     }
 
     suspend fun searchAll(query: String): List<MetadataSearchResult> {
-        return allSearchCache.get(query) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            allSearchCache.get(query) {
                 plugin.use { metadataSearchAPI.search(query) }
             }
-        }
+        } ?: emptyList()
     }
 
     suspend fun searchTracks(
@@ -95,13 +97,13 @@ class SearchRepository(
         pagination: PaginationStrategy? = null
     ): PaginationResult<MetadataSearchResult.Track> {
         val key = query to pagination
-        return trackSearchCache.get(key) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            trackSearchCache.get(key) {
                 plugin.use { metadataSearchAPI.searchTracks(query, pagination) }
             }
-        }
+        } ?: emptyPage()
     }
 
     suspend fun searchAlbums(
@@ -109,13 +111,13 @@ class SearchRepository(
         pagination: PaginationStrategy? = null
     ): PaginationResult<MetadataSearchResult.Album> {
         val key = query to pagination
-        return albumSearchCache.get(key) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            albumSearchCache.get(key) {
                 plugin.use { metadataSearchAPI.searchAlbums(query, pagination) }
             }
-        }
+        } ?: emptyPage()
     }
 
     suspend fun searchArtists(
@@ -123,13 +125,13 @@ class SearchRepository(
         pagination: PaginationStrategy? = null
     ): PaginationResult<MetadataSearchResult.Artist> {
         val key = query to pagination
-        return artistSearchCache.get(key) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            artistSearchCache.get(key) {
                 plugin.use { metadataSearchAPI.searchArtists(query, pagination) }
             }
-        }
+        } ?: emptyPage()
     }
 
     suspend fun searchPlaylists(
@@ -137,13 +139,13 @@ class SearchRepository(
         pagination: PaginationStrategy? = null
     ): PaginationResult<MetadataSearchResult.Playlist> {
         val key = query to pagination
-        return playlistSearchCache.get(key) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            playlistSearchCache.get(key) {
                 plugin.use { metadataSearchAPI.searchPlaylists(query, pagination) }
             }
-        }
+        } ?: emptyPage()
     }
 
     suspend fun searchUsers(
@@ -151,12 +153,12 @@ class SearchRepository(
         pagination: PaginationStrategy? = null
     ): PaginationResult<MetadataSearchResult.User> {
         val key = query to pagination
-        return userSearchCache.get(key) {
-            val plugin = pluginManager.selectedMetadataPlugin.value
-                ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
-            pluginManager.withScope {
+        val plugin = pluginManager.selectedMetadataPlugin.value
+            ?: throw IllegalStateException(getString(Res.string.search_error_no_metadata_plugin))
+        return pluginManager.withScopeCatching {
+            userSearchCache.get(key) {
                 plugin.use { metadataSearchAPI.searchUsers(query, pagination) }
             }
-        }
+        } ?: emptyPage()
     }
 }

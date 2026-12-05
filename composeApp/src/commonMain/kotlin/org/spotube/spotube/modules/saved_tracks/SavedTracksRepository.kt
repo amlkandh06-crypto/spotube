@@ -85,21 +85,20 @@ class SavedTracksRepository(
     suspend fun getSavedTracks(paginationStrategy: PaginationStrategy? = null) =
         authPlugin?.let { plugin ->
             val strategy = paginationStrategy ?: PaginationStrategy.Offset(0, 50)
-            savedTracksCache.get(strategy) {
-                val tracks = pluginManager.withScope {
-                    plugin.use {
-                        val tracks = metadataTrackAPI.savedTracks(paginationStrategy)
-                        tracks
+            pluginManager.withScopeCatching {
+                savedTracksCache.get(strategy) {
+                    val tracks = plugin.use {
+                        metadataTrackAPI.savedTracks(paginationStrategy)
                     }
+                    savedTrackIds.value += tracks.items.map { it.id }.toSet()
+                    tracks
                 }
-                savedTrackIds.value += tracks.items.map { it.id }.toSet()
-                tracks
             }
         }
 
     suspend fun getSavedTracksCount(): Int? = plugin?.let { plugin ->
-        totalCountCache.get("count") {
-            pluginManager.withScope {
+        pluginManager.withScopeCatching {
+            totalCountCache.get("count") {
                 plugin.use {
                     val result = metadataTrackAPI.savedTracks(PaginationStrategy.Offset(0, 1))
                     result.totalCount
@@ -110,7 +109,7 @@ class SavedTracksRepository(
 
     suspend fun saveTracks(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataTrackAPI.saveTracks(ids)
                 }
@@ -124,7 +123,7 @@ class SavedTracksRepository(
 
     suspend fun removeSavedTracks(ids: List<String>) {
         authPlugin?.let { plugin ->
-            pluginManager.withScope {
+            pluginManager.withScopeCatching {
                 plugin.use {
                     metadataTrackAPI.removeSavedTracks(ids)
                 }
@@ -145,11 +144,11 @@ class SavedTracksRepository(
         }
 
         val unknownStates = plugin?.let { plugin ->
-            val savedStates = pluginManager.withScope {
+            val savedStates = pluginManager.withScopeCatching {
                 plugin.use {
                     metadataTrackAPI.isSavedTracks(unknownIds)
                 }
-            }
+            } ?: unknownIds.map { false }
             val savedIds =
                 unknownIds.filterIndexed { index, string -> savedStates.getOrNull(index) == true }
                     .toSet()
