@@ -129,7 +129,13 @@ class CacheManager(
         val artists = track.artists.joinToString(", ") { it.name }.sanitizeFilenamePart()
         val title = track.title.sanitizeFilenamePart()
         val ext = contentTypeToExtension(contentType)
-        return "$artists - $title.$ext"
+        // The index is keyed by track id, but the file name comes from artist and title, and two
+        // different tracks can share both (a song on an album and on its single, two uploads of
+        // the same recording, or two long titles cut to the same 200 characters). A shared name
+        // let one track overwrite the other's audio while both index entries kept pointing at it:
+        // the first one then served the other track's bytes under its own Content-Length, and
+        // eviction deleted a file the other entry still listed. The id suffix keeps names unique.
+        return "$artists - $title [${track.id.cacheFileNameSuffix()}].$ext"
     }
 
     suspend fun evictIfNeeded() {
@@ -307,3 +313,10 @@ internal fun contentTypeToExtension(contentType: String?): String {
 internal fun String.sanitizeFilenamePart(): String {
     return this.replace(Regex("""[/\\:*?"<>|]"""), "_").take(200).trim()
 }
+
+/**
+ * Short, stable, filesystem-safe suffix for a track id. [String.hashCode] uses the same algorithm
+ * on every Kotlin target, so a cache written on one platform keeps the same file names.
+ */
+internal fun String.cacheFileNameSuffix(): String =
+    hashCode().toUInt().toString(16).padStart(8, '0')
