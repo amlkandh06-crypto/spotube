@@ -190,7 +190,10 @@ internal fun DownloadsContent(
                         row,
                         { onCancel(row.id) },
                         { onRetry(row.id) },
-                        { pendingRemoval = row })
+                        { pendingRemoval = row },
+                        // Rows arrive as tracks are added and leave when they finish or are
+                        // removed; without this the list snaps instead of moving.
+                        Modifier.animateItem())
                 }
             }
         }
@@ -259,11 +262,12 @@ internal fun DownloadListRow(
     item: DownloadRowUiState,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = MillenniumTheme.colors
     Row(
-        Modifier.fillMaxWidth().millenniumSurface(
+        modifier.fillMaxWidth().millenniumSurface(
             background = appPanelBrush(),
             shape = RoundedCornerShape(8.dp),
             borderColor = colors.border,

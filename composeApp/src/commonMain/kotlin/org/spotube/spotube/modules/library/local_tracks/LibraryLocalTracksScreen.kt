@@ -140,7 +140,11 @@ internal fun LocalTracksContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(state.visibleFolders, key = { it.path }) { folder ->
-                        LocalFolderRow(folder) { onOpenFolder(folder.path) }
+                        // A finished scan drops a whole folder list in at once; animating the
+                        // rows keeps that from looking like a flicker.
+                        Box(Modifier.animateItem()) {
+                            LocalFolderRow(folder) { onOpenFolder(folder.path) }
+                        }
                     }
                 }
 
@@ -150,22 +154,24 @@ internal fun LocalTracksContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(state.visibleTracks, key = { it.path }) { track ->
-                        PlayableListTile(
-                            track.title,
-                            track.subtitle ?: stringResource(Res.string.media_unknown_artist),
-                            imageModel = track.artwork,
-                            onClick = { onPlayTrack(track.path) },
-                            onPlay = { onPlayTrack(track.path) },
-                            compact = true,
-                            trailingContent = {
-                                track.durationLabel?.let {
-                                    Text(
-                                        it,
-                                        style = AppTheme.typography.labelSmall,
-                                        color = AppTheme.colors.onSurfaceVariant
-                                    )
-                                }
-                            })
+                        Box(Modifier.animateItem()) {
+                            PlayableListTile(
+                                track.title,
+                                track.subtitle ?: stringResource(Res.string.media_unknown_artist),
+                                imageModel = track.artwork,
+                                onClick = { onPlayTrack(track.path) },
+                                onPlay = { onPlayTrack(track.path) },
+                                compact = true,
+                                trailingContent = {
+                                    track.durationLabel?.let {
+                                        Text(
+                                            it,
+                                            style = AppTheme.typography.labelSmall,
+                                            color = AppTheme.colors.onSurfaceVariant
+                                        )
+                                    }
+                                })
+                        }
                     }
                 }
 

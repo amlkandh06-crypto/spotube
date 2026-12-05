@@ -22,6 +22,7 @@ import org.spotube.millennium.composables.MillenniumDropdownMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -187,27 +188,36 @@ fun PlayerQueueContent(
                     contentPadding = queueTheme.listPadding
                 ) {
                     items(displayItems, key = { it.id }) { item ->
-                        ReorderableItem(reorderableLazyListState, key = item.id) { isDragging ->
-                            QueueItemRow(
-                                item = item,
-                                reorderScope = if (isFiltered || isReadOnly) null else this,
-                                onPlayClick = { viewModel.playQueueItem(item.originalIndex) },
-                                onPlayNextClick = { viewModel.moveQueueItemNext(item.originalIndex) },
-                                onAddToPlaylistClick = { viewModel.openAddToPlaylist(item) },
-                                onDownloadClick = { item.streamingTrack?.let(viewModel::downloadTrack) },
-                                onGoToAlbumClick = {
-                                    item.streamingTrack?.album?.id?.takeIf { it.isNotBlank() }?.let(viewModel::goToAlbum)
-                                },
-                                onGoToArtistClick = {
-                                    item.streamingTrack?.artists?.firstOrNull { it.id.isNotBlank() }?.id?.let(viewModel::goToArtist)
-                                },
-                                onShareClick = { item.streamingTrack?.let(viewModel::shareTrack) },
-                                onRemoveClick = { viewModel.removeQueueItem(item.originalIndex) },
-                                onDragStarted = { viewModel.onDragStart() },
-                                onDragStopped = { viewModel.onDragStop() },
-                                isReadOnly = isReadOnly,
-                                enabled = !isReadOnly,
-                                onParticipantClick = { selectedParticipant = it })
+                        // Fade only: the reorderable library animates placement itself, and two
+                        // placement animations on one row would fight during a drag.
+                        Box(
+                            Modifier.animateItem(
+                                fadeInSpec = tween(durationMillis = 180),
+                                placementSpec = null,
+                                fadeOutSpec = tween(durationMillis = 140))
+                        ) {
+                            ReorderableItem(reorderableLazyListState, key = item.id) { isDragging ->
+                                QueueItemRow(
+                                    item = item,
+                                    reorderScope = if (isFiltered || isReadOnly) null else this,
+                                    onPlayClick = { viewModel.playQueueItem(item.originalIndex) },
+                                    onPlayNextClick = { viewModel.moveQueueItemNext(item.originalIndex) },
+                                    onAddToPlaylistClick = { viewModel.openAddToPlaylist(item) },
+                                    onDownloadClick = { item.streamingTrack?.let(viewModel::downloadTrack) },
+                                    onGoToAlbumClick = {
+                                        item.streamingTrack?.album?.id?.takeIf { it.isNotBlank() }?.let(viewModel::goToAlbum)
+                                    },
+                                    onGoToArtistClick = {
+                                        item.streamingTrack?.artists?.firstOrNull { it.id.isNotBlank() }?.id?.let(viewModel::goToArtist)
+                                    },
+                                    onShareClick = { item.streamingTrack?.let(viewModel::shareTrack) },
+                                    onRemoveClick = { viewModel.removeQueueItem(item.originalIndex) },
+                                    onDragStarted = { viewModel.onDragStart() },
+                                    onDragStopped = { viewModel.onDragStop() },
+                                    isReadOnly = isReadOnly,
+                                    enabled = !isReadOnly,
+                                    onParticipantClick = { selectedParticipant = it })
+                            }
                         }
                     }
                 }

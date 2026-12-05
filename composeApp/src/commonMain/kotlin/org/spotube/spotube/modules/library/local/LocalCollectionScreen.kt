@@ -151,7 +151,8 @@ fun LocalCollectionScreen(
             } else {
                 item(key = LocalTrackCardTop) { Box(Modifier.fillMaxWidth().height(8.dp)) }
                 itemsIndexed(tracks, key = { _, track -> LocalTrackCardPrefix + track.path }) { index, track ->
-                    Box(Modifier.fillMaxWidth()) {
+                    // Removing a track should close the gap instead of making the list jump.
+                    Box(Modifier.fillMaxWidth().animateItem()) {
                         Column {
                             if (index > 0) MillenniumSeparator()
                             LocalCollectionTrackRow(index + 1, track, onTrackClick, onRemoveTrack)
