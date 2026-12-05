@@ -57,11 +57,7 @@ import coil3.compose.AsyncImage
 import com.composeunstyled.AnchorSide
 import com.composeunstyled.Text
 import com.composeunstyled.LocalTextStyle
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.LoopState
@@ -242,19 +238,13 @@ fun AppLargePlayer(
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
         MillenniumSeparator(modifier = Modifier.fillMaxWidth())
-        val playerBlurStyle = remember(root.blurRadius, surfaceTint) {
-            HazeBlurStyle {
-                blurRadius(root.blurRadius)
-                colorEffects(listOf(HazeColorEffect.tint(surfaceTint)))
-            }
-        }
+        // Flat tint instead of a live blur of everything behind the dock: the blur re-sampled the
+        // whole screen on every scroll frame, on every page, to produce a surface the eye reads as
+        // a solid bar anyway.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .hazeBlur(
-                    input = HazeInput.Sources(hazeState),
-                    style = playerBlurStyle,
-                )
+                .background(surfaceTint)
         ) {
             Row(
                 modifier = Modifier

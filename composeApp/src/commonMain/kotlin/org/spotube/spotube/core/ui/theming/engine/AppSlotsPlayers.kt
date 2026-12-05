@@ -129,7 +129,7 @@ data class PlayerQueueRowProps(
 object PlayersSlots {
     val LargePlayerRoot = AppSlot(
         component = "largePlayer", variant = "root",
-        defaults = { b, _ -> LargePlayerRootProps(b.colors.surface.copy(alpha = 0.6f), 20.dp, PaddingValues(horizontal = 16.dp, vertical = 10.dp)) },
+        defaults = { b, _ -> LargePlayerRootProps(b.colors.surface.copy(alpha = 0.94f), 0.dp, PaddingValues(horizontal = 16.dp, vertical = 10.dp)) },
         apply = { p, r ->
             p.copy(
                 tint = r.color("tint", p.tint) ?: p.tint,
@@ -141,7 +141,7 @@ object PlayersSlots {
 
     val LargePlayerArtwork = AppSlot(
         component = "largePlayer", variant = "artwork",
-        defaults = { b, _ -> LargePlayerArtworkProps(52.dp, RoundedCornerShape(16.dp), b.colors.raised, 12.dp) },
+        defaults = { b, _ -> LargePlayerArtworkProps(58.dp, RoundedCornerShape(16.dp), b.colors.raised, 12.dp) },
         apply = { p, r ->
             p.copy(
                 size = r.dp("size", p.size),
@@ -227,8 +227,8 @@ object PlayersSlots {
                 seekPadding = PaddingValues(top = 24.dp),
                 timePadding = PaddingValues(top = 2.dp),
                 timeStyle = b.typography.labelSmall.copy(color = b.colors.muted),
-                controlsPadding = PaddingValues(top = 20.dp, bottom = 16.dp),
-                playIconSize = 34.dp,
+                controlsPadding = PaddingValues(top = 24.dp, bottom = 18.dp),
+                playIconSize = 40.dp,
                 activeTint = b.colors.accent,
                 inactiveTint = b.colors.muted,
             )
