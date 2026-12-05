@@ -145,7 +145,7 @@ private fun WelcomeStepSwitcher(
     MillenniumTabGroup(
         listInnerSpacing = if (compact) 2.dp else null,
         tabPadding = if (compact) PaddingValues(vertical = 8.dp, horizontal = 4.dp) else null,
-        tabTextStyle = if (compact) TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold) else null,
+        tabTextStyle = if (compact) AppTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold) else null,
         selectedTab = state.currentPageIndex,
         onSelectedTabChange = viewModel::goToPage,
         tabs = labels.indices.toList(),

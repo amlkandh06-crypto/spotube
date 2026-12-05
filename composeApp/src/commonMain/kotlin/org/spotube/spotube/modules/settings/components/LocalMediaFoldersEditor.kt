@@ -233,9 +233,8 @@ private fun LocalMediaFolderEditorRow(
                         )
                         Text(
                             folder.path,
-                            style = AppTheme.typography.bodySmall.copy(
+                            style = AppTheme.typography.labelSmall.copy(
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
                                 lineHeight = 14.sp
                             ),
                             color = AppTheme.colors.onSurfaceVariant,
