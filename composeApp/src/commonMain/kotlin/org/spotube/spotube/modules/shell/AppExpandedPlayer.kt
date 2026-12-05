@@ -204,9 +204,10 @@ fun AppExpandedPlayer(
 ) {
     val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
     val jamRoomService: JamRoomService = koinInject()
-    val isJamGuest by jamRoomService.role
-        .map { it == JamRole.Guest }
-        .collectAsStateWithLifecycle(initialValue = false)
+    // The player recomposes every tick of the progress bar; rebuilding a flow here meant a new
+    // collector on every one of those ticks.
+    val jamRole by jamRoomService.role.collectAsStateWithLifecycle()
+    val isJamGuest = jamRole == JamRole.Guest
     val scope = rememberCoroutineScope()
     val haptics = rememberAppHaptics()
     val downloadsViewModel: DownloadsViewModel = koinViewModel()
