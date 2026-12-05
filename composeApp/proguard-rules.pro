@@ -115,3 +115,16 @@
 -keep class androidx.car.app.** { *; }
 -keep interface androidx.car.app.** { *; }
 -dontwarn androidx.car.app.**
+# Zipline resolves plugin services and their methods by name across the JS bridge, so the
+# interfaces the app calls through must keep their names and signatures under R8.
+-keep interface org.spotube.plugin_interfaces.** { *; }
+-keep class org.spotube.plugin_interfaces.** { *; }
+-dontwarn org.spotube.plugin_interfaces.**
+
+# kotlinx.serialization serializers are looked up reflectively by name.
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class **$$serializer { *; }
+-keepclasseswithmembers class * {
+    kotlinx.serialization.KSerializer serializer(...);
+}

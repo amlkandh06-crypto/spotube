@@ -441,8 +441,19 @@ android {
 
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            // This is the build users run, so it gets R8 and resource shrinking, with the project's
+            // keep rules (Zipline, Ktor, NewPipe, Coil, navigation, cryptography) that the desktop
+            // release build already uses.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            // Signed with the release key when one is configured; otherwise with the debug key, so a
+            // CI build is installable and installs over the debug APK (same application id).
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+                ?: signingConfigs.getByName("debug")
         }
         getByName("debug") {
             // Debug and release share the application id, so sign both with the release key
