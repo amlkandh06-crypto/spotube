@@ -47,8 +47,8 @@ jobs:
 
       - name: Collect APKs
         run: |
-          APK_DIR=composeApp/build/outputs/apk/debug
-          FOUND=$(find "$APK_DIR" -name '*.apk' -type f -print 2>/dev/null)
+          APK_DIR=composeApp/build/outputs/apk
+          FOUND=$(find "$APK_DIR" -path '*/debug/*' -name '*.apk' -type f -print 2>/dev/null)
           if [ -z "$FOUND" ]; then
             echo "::error::no debug APK was produced under $APK_DIR"
             exit 1
@@ -87,7 +87,7 @@ jobs:
           java-version: '21'
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.99.1
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
@@ -102,8 +102,8 @@ jobs:
 
       - name: Collect APKs
         run: |
-          APK_DIR=composeApp/build/outputs/apk/release
-          FOUND=$(find "$APK_DIR" -name '*.apk' -type f -print 2>/dev/null)
+          APK_DIR=composeApp/build/outputs/apk
+          FOUND=$(find "$APK_DIR" -path '*/release/*' -name '*.apk' -type f -print 2>/dev/null)
           if [ -z "$FOUND" ]; then
             echo "::error::no release APK was produced under $APK_DIR"
             exit 1
