@@ -113,10 +113,10 @@ fun ArtistScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playbackUiState by viewModel.playbackUiState.collectAsStateWithLifecycle()
     val jamRoomService: JamRoomService = koinInject()
-    val jamActive by jamRoomService.role.map { it != null }
-        .collectAsStateWithLifecycle(initialValue = false)
-    val isJamGuest by jamRoomService.role.map { it == JamRole.Guest }
-        .collectAsStateWithLifecycle(initialValue = false)
+    // One collection of the jam role instead of two cold flows rebuilt on every recomposition.
+    val jamRole by jamRoomService.role.collectAsStateWithLifecycle()
+    val jamActive = jamRole != null
+    val isJamGuest = jamRole == JamRole.Guest
     val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
     val playerState by audioPlayer.playerStateFlow.collectAsStateWithLifecycle()
     val savedArtistIds by viewModel.savedArtistIds.collectAsStateWithLifecycle()
