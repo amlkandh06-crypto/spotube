@@ -428,6 +428,20 @@ android {
     val secretProps = localProps
 
     signingConfigs {
+        // CI builds need one stable key. Gradle makes a random debug keystore per machine, so a CI
+        // build signed with it cannot install over the previous one, and the debug and release jobs
+        // would not match each other either. This key lives in the repo because it only signs test
+        // builds of this fork; it is not a store key and must not become one.
+        val ciKeystore = rootProject.file("ci/keystore.jks")
+        if (ciKeystore.exists()) {
+            create("ci") {
+                storeFile = ciKeystore
+                storePassword = "spotube-ci"
+                keyAlias = "spotube"
+                keyPassword = "spotube-ci"
+            }
+        }
+
         create("release") {
             val storeFilePath = secretProps.getProperty("release.signing.storeFile")
             if (!storeFilePath.isNullOrEmpty()) {
@@ -453,14 +467,17 @@ android {
             // Signed with the release key when one is configured; otherwise with the debug key, so a
             // CI build is installable and installs over the debug APK (same application id).
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+                ?: signingConfigs.findByName("ci")
                 ?: signingConfigs.getByName("debug")
         }
         getByName("debug") {
             // Debug and release share the application id, so sign both with the release key
             // when it's configured; otherwise one can't be installed over the other.
             // Without local.properties signing (contributors) keep the default debug keystore.
-            if (signingConfigs.getByName("release").storeFile != null) {
-                signingConfig = signingConfigs.getByName("release")
+            val shared = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+                ?: signingConfigs.findByName("ci")
+            if (shared != null) {
+                signingConfig = shared
             }
         }
     }
