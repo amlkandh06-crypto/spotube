@@ -20,7 +20,7 @@
 
 ## Dependencies
 - `gradle/libs.versions.toml` is the single source of truth for all version pins and library declarations.
-- Kotlin: `2.4.21`, JVM target: `11` (compile/target compatibility in both `composeApp/build.gradle.kts` and `plugin_interfaces/build.gradle.kts`).
+- Kotlin: `2.4.21`. `composeApp` compiles its Android/JVM targets to JVM 17 (`JvmTarget.JVM_17`, `compileOptions` 17) on a JDK 21 toolchain (`jvmToolchain(21)`); `plugin_interfaces` sets no explicit target.
 - **compose-webview (desktop) dispatcher hijack:** `dev.nucleusframework:composewebview` transitively pulls `nucleus.decorated-window-tao`, which registers a `TaoMainDispatcherFactory` (`loadPriority = 100`) via `META-INF/services` that hijacks `Dispatchers.Main` away from the Swing EDT. This breaks lifecycle's `enforceMainThreadIfNeeded` (window fails with "Method addObserver must be called on the main thread"). The app overrides it with `SwingMainDispatcherFactory` (`composeApp/src/jvmMain/.../core/coroutines/`, `loadPriority = Int.MAX_VALUE`) which pins `Dispatchers.Main` back to the Swing EDT. Keep that factory + its `META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory` resource; the long-term fix is in the webview (make the Tao dispatcher opt-in or lower its priority).
 
 ## Networking
@@ -109,18 +109,20 @@
 ## Tooling
 - Gradle config cache enabled (`gradle.properties`); prefer module-scoped tasks.
 - Gradle daemon JVM pinned to JetBrains JDK 21 via `gradle/gradle-daemon-jvm.properties`.
-- Gradle 8.14.3 (from `gradle/wrapper/gradle-wrapper.properties`).
+- Gradle 9.9.3 (from `gradle/wrapper/gradle-wrapper.properties`).
 - Foojay toolchain resolver in use (`plugins { id("org.gradle.toolchains.foojay-resolver-convention") }`).
 
 ## Current testing reality
-- No committed `*Test*.kt` files; test tasks may run zero tests unless new tests are added.
+- Tests do exist: `composeApp/src/commonTest` and `composeApp/src/jvmTest` (theme engine, SafeZip, crossfade, equalizer, Jam, streaming URLs, local media collections, TrackList virtualization, ...), plus `plugin_interfaces/src/commonTest`.
+- Run them with `:composeApp:jvmTest` and `:plugin_interfaces:jvmTest`. `.github/workflows/ci.yml` runs both on every push to `dev` and every pull request against it.
+- Some tests are opt-in and skip themselves without their environment: `JAM_TEST_URL` (Jam integration and session simulation), `CROSSFADE_VLC_TEST` and `CROSSFADE_PULSE_TEST` (real libVLC / PulseAudio), `THEME_BENCH` (frame timings), `THEMES_DIR` (validate an external themes checkout).
+- `:composeApp:jvmTest` renders PNGs into `composeApp/build/theme-gallery/`; look at them when changing the theme engine.
 
-## Release workflow (`.github/workflows/release.yml`)
-- Triggered by `workflow_dispatch` with a `release_type` choice input (`stable` | `nightly`).
-- `prepare-deps` job checks out & publishes `kdroidFilter/ComposeNativeWebview` (compose-webview) to `mavenLocal`. The spotube gradle plugin and vlcj-bundler now come from Maven Central.
-- Build jobs per platform (Android, Linux, Windows, macOS), all `needs: prepare-deps`. Desktop jobs ship GraalVM native installers (`packageGraalvm{Deb,Rpm,Exe,Dmg}`, output in `composeApp/build/compose/binaries/main/graalvm-<format>/`), not jpackage/JVM ones.
+## Release workflow (`.github/workflows/spotube-release-binary.yml`)
+- Triggered by `workflow_dispatch` with a `release_type` choice input (`stable` | `beta` | `nightly`), a `platform` choice (single-platform builds are nightly only) and `dry_run` / `debug_ssh` toggles.
+- Build jobs run in parallel: `build-android`, `build-linux`, `build-linux-arm64`, `build-windows`, `build-macos` (a matrix: native-image can't cross-compile) and `build-ios`. Desktop jobs ship GraalVM native installers (`packageGraalvm{Deb,Rpm,Exe,Dmg}`, output in `composeApp/build/compose/binaries/main/graalvm-<format>/`), not jpackage/JVM ones.
 - **Stable**: reads `versionName` from `composeApp/build.gradle.kts`, tag = `v{version}`, draft release.
-- **Nightly**: builds with `-PversionName=nightly`, tag = `nightly` (updates existing), prerelease.
+- **Nightly**: builds with `-Pnightly=true -PbuildNumber=<run number>`, tag = `nightly` (updates existing), prerelease.
 - **Android signing**: decodes `secrets.KEYSTORE` (base64) → `composeApp/upload-keystore.jks`, writes signing config into `local.properties` from secrets.
 - macOS: `build-macos` is a matrix (native-image can't cross-compile): `Spotube-macos-apple-silicon.dmg` on `macos-latest` and `Spotube-macos-intel.dmg` on `macos-15-intel`. The Intel build is on borrowed time: GraalVM CE stopped shipping `macos-x64` after 25.0.1 (Nucleus picks the newest release that has an asset for the host, so Intel gets 25.0.1 while Apple silicon gets the latest), so once Nucleus needs JDK 26+ there is no Intel toolchain; and `macos-15-intel` is GitHub's last Intel image (retiring 2027). When either happens, drop the `intel` matrix entry, the `macos-dmg-intel` release file, the `macosX64` packaging artifact and the cask's `intel:` arch.
 - `create-release` job (depends on all builds) uses `softprops/action-gh-release@v2` to create the GitHub release with all artifacts attached.
