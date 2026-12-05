@@ -111,16 +111,36 @@ jobs:
             ./gradlew :composeApp:assembleStableRelease
           fi
 
-      - name: Rename APK
+      # ABI splits produce one APK per architecture next to the universal one. The universal APK
+      # keeps the all-arch asset name and stays the default download; the per-ABI APKs are published
+      # beside it so a phone can take the smaller file.
+      - name: Rename APKs
         run: |
-          APK_FILE=$(find composeApp/build/outputs/apk -path "*elease*" -name "*.apk" -type f | head -1)
-          cp "$APK_FILE" Spotube-android-all-arch.apk
+          APK_DIR=composeApp/build/outputs/apk
+          # -print -quit instead of piping into head: the runner shells run with pipefail
+          UNIVERSAL=$(find "$APK_DIR" -path "*elease*" -name "*universal*.apk" -type f -print -quit)
+          # Fall back to whatever the build produced if the universal variant is ever renamed
+          if [ -z "$UNIVERSAL" ]; then
+            UNIVERSAL=$(find "$APK_DIR" -path "*elease*" -name "*.apk" -type f -print -quit)
+          fi
+          if [ -z "$UNIVERSAL" ]; then
+            echo "::error::no release APK was produced under $APK_DIR"
+            exit 1
+          fi
+          cp "$UNIVERSAL" Spotube-android-all-arch.apk
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            FILE=$(find "$APK_DIR" -path "*elease*" -name "*-${abi}-*.apk" -type f -print -quit)
+            if [ -n "$FILE" ]; then
+              cp "$FILE" "Spotube-android-${abi}.apk"
+            fi
+          done
+          ls -l Spotube-android-*.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: android-apk
-          path: Spotube-android-all-arch.apk
+          path: Spotube-android-*.apk
 
       - name: Setup tmate session on failure
         if: ${{ inputs.debug_ssh && failure() }}

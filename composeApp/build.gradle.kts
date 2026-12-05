@@ -413,6 +413,18 @@ android {
         }
     }
 
+    // One APK for every architecture puts four sets of Rust and Skia natives in a single download.
+    // Splitting them per ABI lets a phone fetch only its own; isUniversalApk keeps the all-arch APK
+    // as the default GitHub asset, so sideloading a single file keeps working unchanged.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     val secretProps = localProps
 
     signingConfigs {
