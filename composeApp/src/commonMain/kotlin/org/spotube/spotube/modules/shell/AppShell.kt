@@ -363,6 +363,13 @@ fun AppShell(
             }
         }
 
+        // Just above the snackbar, so the two never cover each other.
+        OfflineIndicator(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = bottomOverlayInset + 56.dp)
+        )
+
         // Drawn last so it floats above the players/sheets, just above the
         // bottom overlay (large player or compact player + bottombar).
         MillenniumSnackbarHost(

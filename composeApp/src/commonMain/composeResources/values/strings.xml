@@ -83,6 +83,7 @@
     <string name="library_local_grant_access">Grant access</string>
     <string name="library_local_permission_denied">Audio access is off for Spotube. Turn it on in the app's settings.</string>
     <string name="library_local_open_settings">Open settings</string>
+    <string name="offline_banner_message">No internet connection</string>
     <string name="library_local_empty_folders">No local folders found</string>
     <string name="library_local_empty_folders_description">Add a folder with music to play it right here. No plugin needed.</string>
     <string name="library_local_add_folder">Add folder</string>
