@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,9 @@ class LocalMediaLibraryCoordinator(
     private var debouncedRefreshJob: Job? = null
     private var configuredRoots: List<String> = emptyList()
     private val refreshMutex = Mutex()
+    private val refreshRequestMutex = Mutex()
+    private var refreshInFlight = false
+    private var refreshPending = false
 
     init {
         scope.launch {
@@ -64,7 +68,7 @@ class LocalMediaLibraryCoordinator(
                 configuredRoots = roots
                 observation?.stop()
                 observation = discoveryService.observeChanges(roots) {
-                    scheduleRefresh(reason = "filesystem_change")
+                    scheduleRefresh(reason = FILESYSTEM_CHANGE_REASON)
                 }
                 scheduleRefresh(reason = "roots_changed")
             }
@@ -79,25 +83,64 @@ class LocalMediaLibraryCoordinator(
     }
 
     fun scheduleRefresh(reason: String) {
-        if (reason == "filesystem_change") {
+        if (reason == FILESYSTEM_CHANGE_REASON) {
             // MediaStore ContentObserver fires once per added/modified file; debounce bursts
             // so importing a folder of N songs triggers one rescan instead of N queued rescans.
             debouncedRefreshJob?.cancel()
             debouncedRefreshJob = scope.launch {
                 delay(FILESYSTEM_CHANGE_DEBOUNCE_MS)
-                runCatching { refreshNow(reason) }
-                    .onFailure { throwable ->
-                        if (throwable is CancellationException) throw throwable
-                        logger.w(throwable) { "Local media refresh failed. reason=$reason" }
-                    }
+                requestRefresh(reason)
             }
             return
         }
-        scope.launch {
-            runCatching { refreshNow(reason) }
-                .onFailure { throwable ->
-                    logger.w(throwable) { "Local media refresh failed. reason=$reason" }
+        scope.launch { requestRefresh(reason) }
+    }
+
+    /**
+     * Runs one refresh at a time and folds the requests that arrive meanwhile into a single extra
+     * pass. Every finished download reports "download_completed", and each of those used to queue
+     * its own full rescan behind [refreshMutex]: downloading a 100-track album walked the whole
+     * library and rewrote the index a hundred times for the same final state.
+     */
+    private suspend fun requestRefresh(reason: String) {
+        var pendingReason = reason
+        while (true) {
+            val runNow = refreshRequestMutex.withLock {
+                if (refreshInFlight) {
+                    refreshPending = true
+                    false
+                } else {
+                    refreshInFlight = true
+                    true
                 }
+            }
+            if (!runNow) return
+
+            var cancellation: CancellationException? = null
+            try {
+                refreshNow(pendingReason)
+            } catch (e: CancellationException) {
+                cancellation = e
+            } catch (e: Throwable) {
+                logger.w(e) { "Local media refresh failed. reason=$pendingReason" }
+            } finally {
+                // The flag must drop even when the scan was cancelled, or no refresh ever runs again.
+                withContext(NonCancellable) {
+                    refreshRequestMutex.withLock { refreshInFlight = false }
+                }
+            }
+            cancellation?.let { throw it }
+
+            val queued = refreshRequestMutex.withLock {
+                if (refreshPending) {
+                    refreshPending = false
+                    true
+                } else {
+                    false
+                }
+            }
+            if (!queued) return
+            pendingReason = COALESCED_REASON
         }
     }
 
@@ -112,7 +155,7 @@ class LocalMediaLibraryCoordinator(
     suspend fun refreshNow(reason: String) {
         refreshMutex.withLock {
             logger.i { "Refreshing local media cache. reason=$reason" }
-            runCatching {
+            val folders = try {
                 val documentRoots = withContext(Dispatchers.IO) { foldersConfig.documentRoots() }
                 val documentIds = documentRoots.mapTo(hashSetOf()) { it.first.trim() }
                 // Document trees are scanned here with their booked access; scanning them again
@@ -133,19 +176,25 @@ class LocalMediaLibraryCoordinator(
                 // Prefer document-scanned folders: they carry the trail the browser needs when a
                 // provider folder is also reachable through the app-data/home scan.
                 (documents + discovered).distinctBy { it.path }
-            }.onSuccess { folders ->
-                val cache = LocalMediaCache(
-                    folders = folders,
-                    indexedAtEpochMs = Clock.System.now().toEpochMilliseconds())
-                cacheRepository.save(cache)
-                _cacheState.value = cache
-            }.onFailure { throwable ->
-                logger.w(throwable) { "Failed to discover local media. reason=$reason" }
+            } catch (e: CancellationException) {
+                // A cancelled scan must stay cancelled; swallowing it here kept walking folders.
+                throw e
+            } catch (e: Exception) {
+                logger.w(e) { "Failed to discover local media. reason=$reason" }
+                return@withLock
             }
+
+            val cache = LocalMediaCache(
+                folders = folders,
+                indexedAtEpochMs = Clock.System.now().toEpochMilliseconds())
+            cacheRepository.save(cache)
+            _cacheState.value = cache
         }
     }
 
     companion object {
+        private const val FILESYSTEM_CHANGE_REASON = "filesystem_change"
+        private const val COALESCED_REASON = "coalesced"
         private const val FILESYSTEM_CHANGE_DEBOUNCE_MS = 750L
         private const val PERIODIC_REFRESH_MS = 15 * 60 * 1000L
         private const val STALE_AFTER_MS = 30 * 60 * 1000L
