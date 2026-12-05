@@ -67,6 +67,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -129,6 +130,7 @@ import org.spotube.spotube.modules.library.playlist.AddToPlaylistPicker
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxSearchBroken
+import org.spotube.spotube.resources.iconsax.IconsaxSearch
 import org.spotube.spotube.resources.iconsax.IconsaxTrash
 import org.spotube.spotube.resources.iconsax.InconsaxClock
 import spotube.composeapp.generated.resources.Res
@@ -723,7 +725,7 @@ private fun SearchAllTab(
     modifier: Modifier = Modifier
 ) {
     if (query.isBlank()) {
-        SearchMessage(message = stringResource(Res.string.search_start_typing), modifier = modifier)
+        SearchMessage(message = stringResource(Res.string.search_start_typing), modifier = modifier, icon = Iconsax.IconsaxSearch)
         return
     }
 
@@ -869,7 +871,7 @@ private fun SearchTracksTab(
     modifier: Modifier = Modifier
 ) {
     if (query.isBlank()) {
-        SearchMessage(message = stringResource(Res.string.search_start_typing_tracks), modifier = modifier)
+        SearchMessage(message = stringResource(Res.string.search_start_typing_tracks), modifier = modifier, icon = Iconsax.IconsaxSearch)
         return
     }
 
@@ -1006,7 +1008,7 @@ private fun <T> SearchGridTab(
     itemContent: @Composable (T) -> Unit
 ) {
     if (query.isBlank()) {
-        SearchMessage(message = stringResource(Res.string.search_start_typing), modifier = modifier)
+        SearchMessage(message = stringResource(Res.string.search_start_typing), modifier = modifier, icon = Iconsax.IconsaxSearch)
         return
     }
 
@@ -1257,19 +1259,33 @@ private fun SearchLoadingIndicator(
 private fun SearchMessage(
     message: String,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    isError: Boolean = false,
+    icon: ImageVector? = null
 ) {
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = message,
-            color = if (isError) AppTheme.colors.error else AppTheme.colors.onSurfaceVariant,
-            style = AppTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(16.dp)
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(24.dp)
+        ) {
+            if (icon != null) {
+                AppIcon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp),
+                    tint = AppTheme.colors.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            }
+            Text(
+                text = message,
+                color = if (isError) AppTheme.colors.error else AppTheme.colors.onSurfaceVariant,
+                style = AppTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
